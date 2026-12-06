@@ -195,6 +195,11 @@ describe('the budget: 1 a minute, 5 a day, per user', () => {
     const http = await start();
     const alice = await as('auth0|ani', false);
     await http.post('/v1/me/verification-email').set(alice).expect(202);
-    await http.get('/v1/me').set(alice).expect(200);
+    // An unconfirmed token is refused everywhere else (VER-API), so read /v1/me with a
+    // confirmed token of the same user: the verification budget must not touch it.
+    await http
+      .get('/v1/me')
+      .set(await as('auth0|ani', true))
+      .expect(200);
   });
 });
