@@ -93,13 +93,13 @@ is only the 03:00 UTC snapshot. A restore was not tried.
 
 Checked with `describe`, `list` and `--help` only.
 
-| Step in deploy.md                                                               | Check                                                                                                                                              |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `gcloud run revisions list --service gradfolio-api --region us-east1`           | works; previous revisions exist and are `Ready` (target: `gradfolio-api-00242-qel`)                                                                |
-| `gcloud run services update-traffic ... --to-revisions <previous-revision>=100` | flag exists in this gcloud (591.0.0); form matches `--help`. Not executed                                                                          |
-| `... update-traffic --to-latest`                                                | flag exists. `deploy.yml` runs the same command after every smoke test, so the next deploy also un-pins a rollback                                 |
-| "A rollback does not undo a migration"                                          | true; the database is at `0012` and revisions back to 2026-11-10 run against it, as 0012 is additive. Revisions older than `0012` were not checked |
-| Candidate tag                                                                   | none left (`spec.traffic` has only `latestRevision`)                                                                                               |
+| Step in deploy.md                                                               | Check                                                                                                                                                                             |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gcloud run revisions list --service gradfolio-api --region us-east1`           | works; previous revisions exist and are `Ready` (target: `gradfolio-api-00242-qel`)                                                                                               |
+| `gcloud run services update-traffic ... --to-revisions <previous-revision>=100` | flag exists in this gcloud (591.0.0); form matches `--help`. Not executed                                                                                                         |
+| `... update-traffic --to-latest`                                                | flag exists. `deploy.yml` runs the same command after every smoke test, so the next deploy also un-pins a rollback                                                                |
+| "A rollback does not undo a migration"                                          | true; the database is at `0012`. Every listed revision (2026-11-01 onward) was built after `0012` merged (2026-10-22), so each knows the schema. Older revisions were not checked |
+| Candidate tag                                                                   | none left (`spec.traffic` has only `latestRevision`)                                                                                                                              |
 
 Gap: a rollback pins traffic to one revision, so the next merged deploy silently moves
 traffic back to latest via `--to-latest`. That is intended, but deploy.md does not say it.
