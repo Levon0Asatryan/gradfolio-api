@@ -12,6 +12,7 @@ animate finished screens, so they wait for M8. They finish before 9.7.
 
 ## Tasks with a brief
 
-| ID    | Task                                                          | Repo | Depends on | Status | Brief                                         |
-| ----- | ------------------------------------------------------------- | ---- | ---------- | ------ | --------------------------------------------- |
-| UI-17 | Merge the Account page into Settings (under a tab or similar) | fe   | —          | todo   | [UI-17](tasks/UI-17-account-into-settings.md) |
+| ID    | Task                                                                  | Repo | Depends on | Status | Brief                                         |
+| ----- | --------------------------------------------------------------------- | ---- | ---------- | ------ | --------------------------------------------- |
+| UI-17 | Merge the Account page into Settings (under a tab or similar)         | fe   | —          | todo   | [UI-17](tasks/UI-17-account-into-settings.md) |
+| UI-18 | One time zone for dates (Teams UTC vs notifications local, QA REL-04) | fe   | —          | todo   | [UI-18](tasks/UI-18-dates-one-time-zone.md)   |

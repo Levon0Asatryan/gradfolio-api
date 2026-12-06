@@ -1,6 +1,6 @@
 # M7: GitHub integration and LinkedIn export import
 
-**Status:** in progress. **Module chat:** Levon's M7 chat, from 2026-10-19 (before that, one
+**Status:** almost done: T38 and T52 left (2026-12-06). **Module chat:** Levon's M7 chat, from 2026-10-19 (before that, one
 lead chat with sub-agents). **Repos:** gradfolio-api, gradfolio.
 
 **Goal:** a connected integration brings the student's data into Gradfolio, not only a
@@ -159,15 +159,15 @@ LinkedIn (T40–T43): unblocked 2026-11-01, the real English export confirmed th
 
 ## Needs Levon (queue, kept in `manual-testing.md`)
 
-| Queue    | What                                                                                                                                                   | Blocks               |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
-| M7-T1    | Request the LinkedIn export (the larger archive); Narek and Pargev send header lines only                                                              | done (en) 2026-11-01 |
-| M7-T4/T6 | Headed login and the real GitHub run on production                                                                                                     | T50                  |
-| M7-T5    | The real LinkedIn run                                                                                                                                  | T51                  |
-| M7-T7    | Capture and redact the LinkedIn export-download screenshots (four per language)                                                                        | T43                  |
-| M7-T8    | Bucket lifecycle for `imports/` (age one day)                                                                                                          | T41                  |
-| M7-T10   | The NPUA mail domains for `UNIVERSITY_DOMAINS`                                                                                                         | T25                  |
-| M7-T13   | Auth0 Management API scope `delete:users` on the M2M app, then `AUTH0_DELETE_USERS=true` on Cloud Run. **Only after T23 is merged.** Levon decided yes | —                    |
+| Queue    | What                                                                                                                                                   | Blocks                                                   |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
+| M7-T1    | Request the LinkedIn export (the larger archive); Narek and Pargev send header lines only                                                              | done (en) 2026-11-01                                     |
+| M7-T4/T6 | Headed login and the real GitHub run on production                                                                                                     | T50                                                      |
+| M7-T5    | The real LinkedIn run                                                                                                                                  | T51                                                      |
+| M7-T7    | Capture and redact the LinkedIn export-download screenshots (four per language)                                                                        | T43                                                      |
+| M7-T8    | Bucket lifecycle for `imports/` (age one day)                                                                                                          | T41                                                      |
+| M7-T10   | The NPUA mail domains for `UNIVERSITY_DOMAINS`                                                                                                         | T25                                                      |
+| M7-T13   | Auth0 Management API scope `delete:users` on the M2M app, then `AUTH0_DELETE_USERS=true` on Cloud Run. **Only after T23 is merged.** Levon decided yes | done: flag on since 2026-11-01; checked on QA 2026-12-06 |
 
 ## Exit
 
