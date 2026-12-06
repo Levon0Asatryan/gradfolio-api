@@ -36,6 +36,8 @@ describe('loadConfig', () => {
       RATE_LIMIT_AI: 10,
       RATE_LIMIT_UPLOAD: 20,
       RATE_LIMIT_LINKEDIN: 3,
+      RATE_LIMIT_VERIFICATION_PER_MINUTE: 1,
+      RATE_LIMIT_VERIFICATION_PER_DAY: 5,
       UPLOAD_MAX_IMAGE_BYTES: 5_000_000,
       UPLOAD_MAX_PDF_BYTES: 20_000_000,
       UPLOAD_URL_TTL_S: 300,
@@ -152,6 +154,12 @@ describe('loadConfig', () => {
     ['RATE_LIMIT_SEARCH', 'many'],
     ['RATE_LIMIT_IMPORT', '1.5'],
     ['RATE_LIMIT_AI', '-3'],
+    ['RATE_LIMIT_VERIFICATION_PER_MINUTE', '0'],
+    ['RATE_LIMIT_VERIFICATION_PER_MINUTE', '1.5'],
+    ['RATE_LIMIT_VERIFICATION_PER_MINUTE', '101'],
+    ['RATE_LIMIT_VERIFICATION_PER_DAY', '0'],
+    ['RATE_LIMIT_VERIFICATION_PER_DAY', '1.5'],
+    ['RATE_LIMIT_VERIFICATION_PER_DAY', '1001'],
     ['PROFILE_MAX_SECTION_ITEMS', '0'],
     ['PROFILE_MAX_SKILLS', '1001'],
     ['PROFILE_PROJECTS_LIMIT', '0'],
@@ -194,6 +202,22 @@ describe('loadConfig', () => {
     ['PROXY_SHARED_SECRETS', `${'a'.repeat(40)},${'b'.repeat(40)},${'c'.repeat(40)}`],
   ])('refuses %s=%j', (key, value) => {
     expect(() => loadConfig({ ...REQUIRED, [key]: value })).toThrow(new RegExp(key));
+  });
+
+  it('accepts the verification budgets at their bounds', () => {
+    expect(
+      loadConfig({
+        ...REQUIRED,
+        RATE_LIMIT_VERIFICATION_PER_MINUTE: '100',
+        RATE_LIMIT_VERIFICATION_PER_DAY: '1000',
+      }),
+    ).toMatchObject({
+      RATE_LIMIT_VERIFICATION_PER_MINUTE: 100,
+      RATE_LIMIT_VERIFICATION_PER_DAY: 1000,
+    });
+    expect(loadConfig({ ...REQUIRED, RATE_LIMIT_VERIFICATION_PER_DAY: '1' })).toMatchObject({
+      RATE_LIMIT_VERIFICATION_PER_DAY: 1,
+    });
   });
 
   it('refuses a default page size above the maximum, and accepts one equal to it', () => {
