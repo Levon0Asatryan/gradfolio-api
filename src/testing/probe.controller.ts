@@ -1,7 +1,6 @@
 import { Controller, Get, Req } from '@nestjs/common';
 import { Public } from '../api/auth/decorators/public.decorator.js';
 import type { AuthenticatedRequest } from '../api/auth/auth.constants.js';
-import { AllowUnverifiedEmail } from '../api/auth/decorators/allow-unverified-email.decorator.js';
 import { OptionalAuth } from '../api/auth/decorators/optional-auth.decorator.js';
 import { RateBudget } from '../api/rate-limit/decorators/rate-budget.decorator.js';
 
@@ -20,12 +19,6 @@ export class ProbeController {
   @Public()
   @Get('public')
   open(@Req() req: AuthenticatedRequest): { sub: string | undefined } {
-    return { sub: req.auth?.sub };
-  }
-
-  @AllowUnverifiedEmail()
-  @Get('unverified-ok')
-  unverifiedOk(@Req() req: AuthenticatedRequest): { sub: string | undefined } {
     return { sub: req.auth?.sub };
   }
 

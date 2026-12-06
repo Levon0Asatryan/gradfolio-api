@@ -8,17 +8,17 @@ import {
 import { EmailNotVerifiedError, UnauthenticatedError } from '../../../core/auth/errors.js';
 import {
   ACCESS_TOKEN_VERIFIER,
-  ALLOW_UNVERIFIED_EMAIL,
   type AuthenticatedRequest,
   IS_OPTIONAL_AUTH,
   IS_PUBLIC,
 } from '../auth.constants.js';
+import { isOpenToUnverifiedEmail } from '../unverified-email-allowlist.js';
 
 /**
  * Global guard, first in line: every route needs a valid Auth0 access token
  * unless it is marked @Public(). Sets `req.auth` for the guards and handlers
  * after it. Refusals are 401 UNAUTHENTICATED; an unconfirmed email/password
- * sign-up is 403 EMAIL_NOT_VERIFIED except on @AllowUnverifiedEmail() routes; a
+ * sign-up is 403 EMAIL_NOT_VERIFIED except on the routes in unverified-email-allowlist.ts; a
  * key-source outage is 503 AUTH_UNAVAILABLE (core/auth/access-token.ts).
  */
 @Injectable()
@@ -50,13 +50,9 @@ export class AccessTokenGuard implements CanActivate {
 
     // An unconfirmed email/password sign-up gets no account and no data: this runs
     // before the user is resolved, so no row is created for an address nobody
-    // confirmed. Only @AllowUnverifiedEmail() routes (the verify page's) pass.
+    // confirmed. Only the allowlisted routes (the verify page's) pass.
     if (needsEmailConfirmation(identity)) {
-      const allowed = this.reflector.getAllAndOverride<boolean | undefined>(
-        ALLOW_UNVERIFIED_EMAIL,
-        [context.getHandler(), context.getClass()],
-      );
-      if (!allowed) throw new EmailNotVerifiedError();
+      if (!isOpenToUnverifiedEmail(req.method, req.path)) throw new EmailNotVerifiedError();
     }
 
     req.auth = identity;

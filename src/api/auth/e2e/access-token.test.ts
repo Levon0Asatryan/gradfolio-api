@@ -6,6 +6,7 @@ import { buildApp, captureLogs, type LogCapture, stubDb } from '../../../testing
 import { testConfig } from '../../../testing/database.js';
 import { b64url, startTestTenant, type TestTenant } from '../../../testing/jwks.js';
 import { ProbeController } from '../../../testing/probe.controller.js';
+import { VerificationEmailProbeController } from '../../../testing/verification-email.controller.js';
 
 /**
  * The access-token guard through the whole HTTP pipeline: every route needs a
@@ -42,7 +43,7 @@ async function start(env: NodeJS.ProcessEnv = {}) {
       ...env,
     }),
     stubDb(),
-    { controllers: [ProbeController], logs },
+    { controllers: [ProbeController, VerificationEmailProbeController], logs },
   );
   return request(app.getHttpServer());
 }
@@ -196,13 +197,15 @@ describe('unconfirmed email/password sign-ups (VER-API)', () => {
       .expect(403);
   });
 
-  it('lets an @AllowUnverifiedEmail() route through, with the verified subject', async () => {
+  it('lets the allowlisted resend route through, and only for that method and path', async () => {
     const http = await start();
-    const res = await http
-      .get('/v1/probe/unverified-ok')
-      .set(bearer(await unconfirmed('auth0|xyz')))
-      .expect(200);
+    const token = await unconfirmed('auth0|xyz');
+    const res = await http.post('/v1/me/verification-email').set(bearer(token)).expect(201);
     expect(res.body).toEqual({ sub: 'auth0|xyz' });
+    await http.post('/v1/me/verification-email/').set(bearer(token)).expect(201);
+    await http.get('/v1/me/verification-email').set(bearer(token)).expect(404);
+    await http.post('/v1/me/verification-emails').set(bearer(token)).expect(404);
+    await http.post('/v1/me/onboarding/complete').set(bearer(token)).expect(403);
   });
 
   it('leaves public routes alone', async () => {

@@ -338,9 +338,9 @@ These are established in `docs/reference/investigation.md`; do not re-argue them
 - **Unconfirmed email/password sign-ups get 403 `EMAIL_NOT_VERIFIED`** (VER-API):
   `AccessTokenGuard` refuses a verified token whose `sub` is `auth0|…` and whose
   `email_verified` claim is explicitly `false`, before the user row is resolved. Social
-  logins and a missing claim are unchanged. The allowlist is the `@AllowUnverifiedEmail()`
-  decorator on a handler: only what the frontend's `/verify-email` page needs (today no
-  API call; the resend endpoint `POST /v1/me/verification-email`, NEW-1, must carry it).
+  logins and a missing claim are unchanged. The allowlist is `src/api/auth/unverified-email-allowlist.ts` (method + path): only what
+  the frontend's `/verify-email` page needs. Today no API call, plus the resend endpoint
+  `POST /v1/me/verification-email` (NEW-1).
 - **Rate limits** (`RateLimitGuard`, after the token guard): keyed by the verified
   `sub`, else the address. The frontend calls from its server, so an address key would
   be shared by every user. Expensive routes add `@RateBudget('search' | 'import' |
