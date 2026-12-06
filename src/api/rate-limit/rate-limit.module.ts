@@ -74,6 +74,19 @@ function onlyWhereOptedIn(name: RateBudgetName): ThrottlerOptions['skipIf'] {
             { name: 'ai', ttl, limit: cfg.RATE_LIMIT_AI, skipIf: onlyWhereOptedIn('ai') },
             { name: 'pdf', ttl, limit: cfg.RATE_LIMIT_PDF, skipIf: onlyWhereOptedIn('pdf') },
             { name: 'email', ttl, limit: cfg.RATE_LIMIT_EMAIL, skipIf: onlyWhereOptedIn('email') },
+            // Two windows on one budget: a route that opts in is held to both.
+            {
+              name: 'verification',
+              ttl: seconds(60),
+              limit: cfg.RATE_LIMIT_VERIFICATION_PER_MINUTE,
+              skipIf: onlyWhereOptedIn('verification'),
+            },
+            {
+              name: 'verificationDaily',
+              ttl: seconds(86_400),
+              limit: cfg.RATE_LIMIT_VERIFICATION_PER_DAY,
+              skipIf: onlyWhereOptedIn('verification'),
+            },
             {
               name: 'lookup',
               ttl,

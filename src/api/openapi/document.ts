@@ -50,7 +50,7 @@ import {
   linkedinUploadRequestSchema,
   linkedinUploadResponseSchema,
 } from '../integrations/dto/linkedin-import.dto.js';
-import { meResponseSchema } from '../me/dto/me.dto.js';
+import { meResponseSchema, verificationEmailResponseSchema } from '../me/dto/me.dto.js';
 import {
   notificationIdParamSchema,
   notificationPageSchema,
@@ -1125,6 +1125,31 @@ export const OPERATIONS: readonly Operation[] = [
       '200': { description: 'Onboarding is complete', schema: onboardingResponseSchema },
       '404': error('NOT_FOUND: the account no longer exists'),
       ...authenticatedFailures,
+    },
+  },
+  {
+    method: 'post',
+    path: '/v1/me/verification-email',
+    operationId: 'resendVerificationEmail',
+    tag: 'me',
+    summary: 'Resend the sign-up confirmation email',
+    description:
+      'For an unconfirmed `auth0|` (email and password) login: asks Auth0 to email a new ' +
+      'confirmation link. Rate-limited per user (1 a minute, 5 a day). Reachable while the ' +
+      'email is unconfirmed, so any "email must be verified" guard must allow this route.',
+    bearer: true,
+    responses: {
+      ...authenticatedFailures,
+      '202': { description: 'Auth0 queued the email', schema: verificationEmailResponseSchema },
+      '409': error(
+        'EMAIL_ALREADY_VERIFIED: nothing to resend (no Auth0 call); or ' +
+          'VERIFICATION_NOT_APPLICABLE: not an `auth0|` login (a social provider vouches for its email)',
+      ),
+      '404': error('NOT_FOUND: the account no longer exists'),
+      '429': error('RATE_LIMITED: over the per-minute or per-day budget; see Retry-After'),
+      '503': error(
+        'INTEGRATION_UNAVAILABLE: Auth0 Management API not configured or failing, AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE',
+      ),
     },
   },
   {
