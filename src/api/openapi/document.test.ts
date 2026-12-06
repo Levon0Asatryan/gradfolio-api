@@ -25,20 +25,23 @@ function nestRoutes(app: NestExpressApplication): string[] {
 
     for (const name of scanner.getAllMethodNames(proto)) {
       const handler = (proto as Record<string, unknown>)[name] as object;
-      const path = Reflect.getMetadata(PATH_METADATA, handler) as string | undefined;
+      const meta = Reflect.getMetadata(PATH_METADATA, handler) as string | string[] | undefined;
       const method = Reflect.getMetadata(METHOD_METADATA, handler) as RequestMethod | undefined;
-      if (path === undefined || method === undefined) continue;
+      if (meta === undefined || method === undefined) continue;
 
-      const joined = [base, path]
-        .map((p) => p.replace(/^\/|\/$/g, ''))
-        .filter(Boolean)
-        .join('/');
-      const prefixed = UNVERSIONED_PATHS.includes(joined)
-        ? `/${joined}`
-        : `/${API_VERSION_PREFIX}/${joined}`;
-      // Express `:id` to OpenAPI `{id}`.
-      const openapiPath = prefixed.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
-      routes.push(`${RequestMethod[method].toLowerCase()} ${openapiPath}`);
+      // `@Get([a, b])` serves one route per path.
+      for (const path of Array.isArray(meta) ? meta : [meta]) {
+        const joined = [base, path]
+          .map((p) => p.replace(/^\/|\/$/g, ''))
+          .filter(Boolean)
+          .join('/');
+        const prefixed = UNVERSIONED_PATHS.includes(joined)
+          ? `/${joined}`
+          : `/${API_VERSION_PREFIX}/${joined}`;
+        // Express `:id` to OpenAPI `{id}`.
+        const openapiPath = prefixed.replace(/:([A-Za-z0-9_]+)/g, '{$1}');
+        routes.push(`${RequestMethod[method].toLowerCase()} ${openapiPath}`);
+      }
     }
   }
   return routes.sort();

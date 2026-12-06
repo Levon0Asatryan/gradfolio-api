@@ -25,9 +25,13 @@ describe('the configured application', () => {
   it('serves health outside the version prefix, and only there', async () => {
     const http = await start();
 
+    await http.get('/health/live').expect(200, { status: 'ok' });
     await http.get('/healthz').expect(200, { status: 'ok' });
     await http.get('/readyz').expect(200, { status: 'ok', database: 'ok' });
     await http.get('/v1/healthz').expect(404, { code: 'NOT_FOUND', message: 'resource not found' });
+    await http
+      .get('/v1/health/live')
+      .expect(404, { code: 'NOT_FOUND', message: 'resource not found' });
   });
 
   it('answers an unmatched path with JSON, inside and outside the prefix alike', async () => {

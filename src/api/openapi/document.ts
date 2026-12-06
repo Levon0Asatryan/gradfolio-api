@@ -24,7 +24,7 @@ import {
   unsubscribeResultSchema,
 } from '../email/dto/email.dto.js';
 import { uploadRequestSchema, uploadResponseSchema } from '../files/dto/upload.dto.js';
-import { LIVENESS_PATH, READINESS_PATH } from '../health/constants.js';
+import { LIVENESS_LEGACY_PATH, LIVENESS_PATH, READINESS_PATH } from '../health/constants.js';
 import {
   githubImportRequestSchema,
   githubImportResponseSchema,
@@ -1052,7 +1052,20 @@ export const OPERATIONS: readonly Operation[] = [
     operationId: 'liveness',
     tag: 'health',
     summary: 'Liveness: the process is running',
-    description: 'Touches no dependency, so it stays 200 while the database is down.',
+    description:
+      'Touches no dependency, so it stays 200 while the database is down. Reachable on ' +
+      'Cloud Run, unlike `/healthz`.',
+    responses: { '200': { description: 'Alive', schema: livenessSchema } },
+  },
+  {
+    method: 'get',
+    path: `/${LIVENESS_LEGACY_PATH}`,
+    operationId: 'livenessLegacy',
+    tag: 'health',
+    summary: 'Liveness, legacy path',
+    description:
+      'Same answer as `/health/live`. Kept for internal probes; Cloud Run reserves paths ' +
+      'ending in `z` on `*.run.app` and answers its own 404, so use `/health/live` there.',
     responses: { '200': { description: 'Alive', schema: livenessSchema } },
   },
   {

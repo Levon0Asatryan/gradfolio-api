@@ -94,12 +94,13 @@ See [`.env.example`](.env.example) for the full list.
 
 ## HTTP surface
 
-| Endpoint       | Meaning                                                  | Fails when                                     |
-| -------------- | -------------------------------------------------------- | ---------------------------------------------- |
-| `GET /healthz` | Liveness: the process is running. Touches no dependency. | the process is dead                            |
-| `GET /readyz`  | Readiness: it can serve traffic. Runs `SELECT 1`.        | MySQL is unreachable or too slow, giving `503` |
-| `/v1/...`      | Every product route, versioned; needs a bearer token     | `401` without a valid token                    |
-| `/docs`        | Swagger UI, when `API_DOCS_ENABLED=true`                 | —                                              |
+| Endpoint           | Meaning                                                                                                                  | Fails when                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| `GET /health/live` | Liveness: the process is running. Touches no dependency. Use this one on Cloud Run.                                      | the process is dead                            |
+| `GET /healthz`     | Same as `/health/live`; Cloud Run reserves paths ending in `z`, so it is unreachable on `*.run.app`. For compose and CI. | the process is dead                            |
+| `GET /readyz`      | Readiness: it can serve traffic. Runs `SELECT 1`.                                                                        | MySQL is unreachable or too slow, giving `503` |
+| `/v1/...`          | Every product route, versioned; needs a bearer token                                                                     | `401` without a valid token                    |
+| `/docs`            | Swagger UI, when `API_DOCS_ENABLED=true`                                                                                 | —                                              |
 
 Every failure returns the same shape and never includes internal detail:
 

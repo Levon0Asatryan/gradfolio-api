@@ -5,7 +5,7 @@ import type { AppConfig } from '../../core/config/schema.js';
 import { DbService } from '../../core/db/db.service.js';
 import { describeError } from '../../core/errors/describe.js';
 import { Public } from '../auth/decorators/public.decorator.js';
-import { LIVENESS_PATH, READINESS_PATH } from './constants.js';
+import { LIVENESS_LEGACY_PATH, LIVENESS_PATH, READINESS_PATH } from './constants.js';
 
 /** Public: a platform's health probe carries no token. */
 @Public()
@@ -18,7 +18,7 @@ export class HealthController {
   ) {}
 
   /** Liveness: the process is running. Deliberately touches no dependency. */
-  @Get(LIVENESS_PATH)
+  @Get([LIVENESS_PATH, LIVENESS_LEGACY_PATH])
   live(): { status: 'ok' } {
     return { status: 'ok' };
   }
