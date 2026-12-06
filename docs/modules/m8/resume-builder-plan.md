@@ -1,6 +1,6 @@
 # M8: résumé Builder refactor — plan (Phase 1)
 
-Status: **proposed, not approved**. No code written. Author: teammate chat (git email parg3v@gmail.com).
+Status: **approved; phase 1 merged** 2026-11-10 (gradfolio-api #151, #152; gradfolio #154). Below is the plan as proposed. Author: teammate chat (git email parg3v@gmail.com).
 Related: tracker 8.9 and [M8-T28](tasks/M8-T28-cv-builder-plan.md) (product-level CV builder).
 
 ## 1. Ask

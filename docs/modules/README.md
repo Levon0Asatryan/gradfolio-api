@@ -26,7 +26,7 @@ documents move here when it closes.
 | M4 Projects and media      | done                         | [m4/](m4/README.md)         |
 | M5 Teams and notifications | done                         | [m5/](m5/README.md)         |
 | M6 Discovery and dashboard | **reopened** (1 open ticket) | [m6/](m6/README.md)         |
-| M7 GitHub and LinkedIn     | in progress                  | [m7/](m7/README.md)         |
+| M7 GitHub and LinkedIn     | almost done (T38, T52 left)  | [m7/](m7/README.md)         |
 | M8 Utilities and email     | next                         | [m8/](m8/README.md)         |
 | M9 Hardening and release   | todo                         | [m9/](m9/README.md)         |
 | UI redesign and polish     | in progress                  | [ui/](ui/README.md)         |
