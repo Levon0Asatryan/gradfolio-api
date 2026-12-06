@@ -7,13 +7,13 @@ Every command needs the sandboxed gcloud: `eval "$(direnv export bash)"` and che
 
 ## Where
 
-| Item     | Value                                                                                                     |
-| -------- | --------------------------------------------------------------------------------------------------------- |
-| Project  | `project-33e407b5-7fd5-485d-8dc` (name `gradfolio`), number 1058577031182                                 |
-| Region   | `us-east1`                                                                                                |
-| API URL  | `https://gradfolio-api-1058577031182.us-east1.run.app`                                                    |
-| Frontend | `https://gradfolio-navy.vercel.app` (reads `API_BASE_URL` from Vercel)                                    |
-| Reserved | `/healthz` is answered by Cloud Run's front end on `*.run.app` (a Google 404). Use `/readyz` from outside |
+| Item     | Value                                                                                                                                                                                |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Project  | `project-33e407b5-7fd5-485d-8dc` (name `gradfolio`), number 1058577031182                                                                                                            |
+| Region   | `us-east1`                                                                                                                                                                           |
+| API URL  | `https://gradfolio-api-1058577031182.us-east1.run.app`                                                                                                                               |
+| Frontend | `https://gradfolio-navy.vercel.app` (reads `API_BASE_URL` from Vercel)                                                                                                               |
+| Reserved | Paths ending in `z` (`/healthz`, `/livez`) are answered by Cloud Run's front end on `*.run.app` (a Google 404). Use `/health/live` (liveness) and `/readyz` (readiness) from outside |
 
 ## Resources and monthly cost (us-east1, USD, 2026-10-05; plan §1.2 has the unit prices)
 

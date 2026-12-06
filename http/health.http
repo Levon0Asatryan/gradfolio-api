@@ -1,6 +1,6 @@
 ### api/health -- every request the module serves
 #
-# Both paths sit outside /v1 on purpose: a platform's health probe should not
+# All paths sit outside /v1 on purpose: a platform's health probe should not
 # have to change when the API version does.
 
 @baseUrl = {{$dotenv baseUrl}}
@@ -10,6 +10,12 @@
 # 200 {"status":"ok"}. Stays 200 while the database is down -- restarting the
 # api would not help.
 GET {{baseUrl}}/healthz
+
+###
+# @name livenessCloudRun
+# 200 {"status":"ok"}. Same answer as /healthz on a path Cloud Run does not reserve
+# (it answers its own 404 for paths ending in z on *.run.app).
+GET {{baseUrl}}/health/live
 
 ###
 # @name readiness

@@ -370,13 +370,35 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
-  /healthz:
+  /health/live:
     get:
       operationId: liveness
       tags:
         - health
       summary: "Liveness: the process is running"
-      description: Touches no dependency, so it stays 200 while the database is down.
+      description: Touches no dependency, so it stays 200 while the database is down. Reachable on Cloud Run, unlike `/healthz`.
+      responses:
+        "200":
+          description: Alive
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    enum:
+                      - ok
+                required:
+                  - status
+                additionalProperties: false
+  /healthz:
+    get:
+      operationId: livenessLegacy
+      tags:
+        - health
+      summary: Liveness, legacy path
+      description: Same answer as `/health/live`. Kept for internal probes; Cloud Run reserves paths ending in `z` on `*.run.app` and answers its own 404, so use `/health/live` there.
       responses:
         "200":
           description: Alive

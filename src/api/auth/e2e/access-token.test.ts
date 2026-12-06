@@ -181,6 +181,7 @@ describe('the route policy', () => {
   it('keeps health and the API document public', async () => {
     const http = await start();
     await http.get('/healthz').expect(200);
+    await http.get('/health/live').expect(200);
     await http.get('/readyz').expect(200);
     await http.get('/docs-json').expect(200);
     const docs = await http.get('/docs').redirects(1);
