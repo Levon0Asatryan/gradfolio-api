@@ -1,6 +1,7 @@
 import { type INestApplication, NotFoundException } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { Request, Response } from 'express';
+import helmet from 'helmet';
 import type { AppConfig } from '../core/config/index.js';
 import { toErrorResponse } from '../core/errors/http-mapping.js';
 import { ErrorFilter } from './common/filters/error.filter.js';
@@ -33,6 +34,23 @@ export function configureApp(app: NestExpressApplication, cfg: AppConfig): INest
 
   // A free hint naming the framework to fingerprint; nothing legitimate reads it.
   app.disable('x-powered-by');
+
+  // Security headers on every answer, errors and 404s included (SEC-1): HSTS,
+  // nosniff, no framing, no referrer. This API serves JSON and PDFs, never a page, so
+  // the content policy forbids everything -- except while Swagger UI is on, which
+  // needs inline script and style.
+  app.use(
+    helmet({
+      contentSecurityPolicy: cfg.API_DOCS_ENABLED
+        ? false
+        : {
+            useDefaults: false,
+            directives: { defaultSrc: ["'none'"], frameAncestors: ["'none'"] },
+          },
+      frameguard: { action: 'deny' },
+      referrerPolicy: { policy: 'no-referrer' },
+    }),
+  );
 
   // Whether X-Forwarded-For may be believed -- off unless a deployment opts in.
   app.set('trust proxy', cfg.TRUST_PROXY);

@@ -50,6 +50,35 @@ describe('the configured application', () => {
     expect(res.headers['x-powered-by']).toBeUndefined();
   });
 
+  describe('security headers (SEC-1)', () => {
+    const expected = {
+      'strict-transport-security': 'max-age=31536000; includeSubDomains',
+      'x-content-type-options': 'nosniff',
+      'x-frame-options': 'DENY',
+      'referrer-policy': 'no-referrer',
+      'content-security-policy': "default-src 'none';frame-ancestors 'none'",
+    };
+
+    it.each([
+      ['a public route', '/healthz', 200],
+      ['a refused request (401)', '/v1/me', 401],
+      ['an unmatched path (404)', '/nope', 404],
+    ])('sets them on %s', async (_name, path, status) => {
+      const http = await start();
+      const res = await http.get(path).expect(status);
+      for (const [name, value] of Object.entries(expected)) {
+        expect(res.headers[name], name).toBe(value);
+      }
+    });
+
+    it('leaves the content policy off while Swagger UI is on, which needs inline script', async () => {
+      const http = await start({ API_DOCS_ENABLED: 'true' });
+      const res = await http.get('/healthz').expect(200);
+      expect(res.headers['content-security-policy']).toBeUndefined();
+      expect(res.headers['x-content-type-options']).toBe('nosniff');
+    });
+  });
+
   it('rejects a body over the configured limit with 413 and a stable code', async () => {
     const http = await start({ API_BODY_LIMIT: '1kb' });
     await http
