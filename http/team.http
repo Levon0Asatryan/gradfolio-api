@@ -53,6 +53,12 @@ DELETE {{baseUrl}}/v1/projects/{{projectId}}/team/{{memberId}}
 Authorization: Bearer {{accessToken}}
 
 ###
+# @name cancelTeamInvitation
+# 204 while pending; 409 INVITE_NOT_PENDING once the invitee answered (the row stays).
+DELETE {{baseUrl}}/v1/projects/{{projectId}}/team/{{memberId}}?status=pending
+Authorization: Bearer {{accessToken}}
+
+###
 # @name acceptTeamInvitation
 # Run as the INVITEE. 200 the accepted membership; the owner is notified. 404: no invitation
 # for you. 409 INVITE_NOT_PENDING: already answered.

@@ -111,6 +111,7 @@ import {
   lookupQuerySchema,
   lookupResultSchema,
   memberParamsSchema,
+  removeMemberQuerySchema,
   projectTeamParamSchema,
   teamListSchema,
   teamMemberSchema,
@@ -1513,12 +1514,16 @@ export const OPERATIONS: readonly Operation[] = [
     summary: 'Removes a membership of the project',
     description:
       'Owner only. Any status, linked or external. Removing a pending invitation makes the ' +
-      'invitee’s notification read `invite.status: gone`.',
+      'invitee’s notification read `invite.status: gone`. `status=pending` cancels an ' +
+      'invitation only while it is unanswered: one accepted meanwhile stays (409).',
     bearer: true,
     params: memberParamsSchema,
+    query: removeMemberQuerySchema,
     responses: {
       '204': { description: 'Removed' },
+      '400': validationFailed,
       '404': error('NOT_FOUND: no such project of the caller’s, or no such member of it'),
+      '409': error('INVITE_NOT_PENDING: `status=pending` and the invitation was answered'),
       ...authenticatedFailures,
     },
   },

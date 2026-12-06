@@ -1,5 +1,5 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post } from '@nestjs/common';
-import { zodBody } from '../common/pipes/zod-validation.pipe.js';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
+import { zodBody, zodQuery } from '../common/pipes/zod-validation.pipe.js';
 import { CurrentUser } from '../users/decorators/current-user.decorator.js';
 import type { UserRow } from '../users/repositories/user.repository.js';
 import {
@@ -7,6 +7,8 @@ import {
   addExternalMemberSchema,
   type InviteMember,
   inviteMemberSchema,
+  type RemoveMemberQuery,
+  removeMemberQuerySchema,
   type TeamList,
   type TeamMember,
 } from './dto/team.dto.js';
@@ -76,7 +78,8 @@ export class TeamController {
     @CurrentUser() user: UserRow,
     @Param('id') id: string,
     @Param('memberId') memberId: string,
+    @Query(zodQuery(removeMemberQuerySchema)) query: RemoveMemberQuery,
   ): Promise<void> {
-    await this.writes.remove(user.id, id, memberId);
+    await this.writes.remove(user.id, id, memberId, query.status);
   }
 }

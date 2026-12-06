@@ -173,17 +173,22 @@ export async function answerInvite(
   return Number(result.numUpdatedRows);
 }
 
-/** Scoped to the project, so another project's member id is "none". Rows deleted. */
+/**
+ * Scoped to the project, so another project's member id is "none". With `status`, only a row
+ * still in it is deleted: the check and the delete are one statement. Rows deleted.
+ */
 export async function deleteMember(
   trx: Transaction<DB>,
   projectId: string,
   memberId: string,
+  status?: 'pending',
 ): Promise<number> {
-  const result = await trx
+  let query = trx
     .deleteFrom('projectTeamMembers')
     .where('id', '=', memberId)
-    .where('projectId', '=', projectId)
-    .executeTakeFirst();
+    .where('projectId', '=', projectId);
+  if (status !== undefined) query = query.where('status', '=', status);
+  const result = await query.executeTakeFirst();
   return Number(result.numDeletedRows);
 }
 

@@ -137,8 +137,17 @@ export class TeamWriteService {
     return this.present(row, null, null);
   }
 
-  /** Owner removes any membership of their project: pending, accepted, rejected or external. */
-  async remove(ownerId: string, projectId: string, memberId: string): Promise<void> {
+  /**
+   * Owner removes any membership of their project: pending, accepted, rejected or external.
+   * With `onlyIf: 'pending'` (cancelling an invitation) the delete itself is conditional on the
+   * status, so an invitee who accepted in between stays: 409 INVITE_NOT_PENDING (GF-QA-012).
+   */
+  async remove(
+    ownerId: string,
+    projectId: string,
+    memberId: string,
+    onlyIf?: 'pending',
+  ): Promise<void> {
     await inTransaction(this.dbs.db, async (trx) => {
       if ((await lockOwnedProject(trx, ownerId, projectId)) === undefined) {
         throw new NotFoundError('project');
@@ -149,7 +158,23 @@ export class TeamWriteService {
         .where('projectId', '=', projectId)
         .where('id', '=', memberId)
         .executeTakeFirst();
-      if ((await deleteMember(trx, projectId, memberId)) === 0) throw new NotFoundError('member');
+      if ((await deleteMember(trx, projectId, memberId, onlyIf)) === 0) {
+        // Nothing deleted: either the row is not pending any more, or it is gone (an account
+        // deletion removes memberships without this project's lock). The pre-read may predate
+        // that, so ask again with a locking read, which sees the latest committed row rather
+        // than this transaction's snapshot.
+        const still =
+          removed &&
+          (await trx
+            .selectFrom('projectTeamMembers')
+            .select('id')
+            .where('projectId', '=', projectId)
+            .where('id', '=', memberId)
+            .forUpdate()
+            .executeTakeFirst());
+        if (!still) throw new NotFoundError('member');
+        throw new ConflictError('INVITE_NOT_PENDING', 'the invitation is not pending');
+      }
       if (removed?.userId) await cancelInviteEmail(trx, projectId, removed.userId);
     });
   }

@@ -216,3 +216,26 @@ describe('invite against the owner deleting the project', () => {
     expect(newId()).toBeTruthy();
   });
 });
+
+describe('cancel an invitation while the invitee is deleted', () => {
+  it('answers 404 for a membership that disappeared meanwhile, not INVITE_NOT_PENDING', async () => {
+    const { http, owner, invitee, project } = await setup();
+    await addMember(project.id, invitee.user.id, 'pending');
+    const [m] = await membersOf(project.id);
+    // An account deletion has the membership row locked (it takes no project lock).
+    const lock = await holder();
+    await lock.query('SELECT id FROM project_team_members WHERE id = ? FOR UPDATE', [m!.id]);
+    const cancel = http
+      .delete(`/v1/projects/${project.id}/team/${m!.id}?status=pending`)
+      .set(owner.auth)
+      .then((r) => r);
+    // The cancel has read the row and now waits behind the lock with its conditional delete.
+    await waitForLockWaiters(1);
+    await lock.query('DELETE FROM project_team_members WHERE id = ?', [m!.id]);
+    await lock.query('COMMIT');
+    const res = await cancel;
+    expect(res.status).toBe(404);
+    expect(res.body.code).toBe('NOT_FOUND');
+    expect(await membersOf(project.id)).toEqual([]);
+  });
+});

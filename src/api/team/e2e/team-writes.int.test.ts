@@ -305,6 +305,48 @@ describe('DELETE /v1/projects/:id/team/:memberId', () => {
   });
 });
 
+describe('DELETE /v1/projects/:id/team/:memberId?status=pending (cancel an invitation)', () => {
+  it('cancels a pending invitation', async () => {
+    const http = await start();
+    const { owner, invitee, project } = await scene();
+    await addMember(project.id, invitee.user.id, 'pending');
+    const [m] = await membersOf(project.id);
+    await http
+      .delete(`/v1/projects/${project.id}/team/${m!.id}?status=pending`)
+      .set(owner.auth)
+      .expect(204);
+    expect(await membersOf(project.id)).toEqual([]);
+  });
+
+  it('keeps a teammate who accepted meanwhile: 409 INVITE_NOT_PENDING (GF-QA-012)', async () => {
+    const http = await start();
+    const { owner, invitee, project } = await scene();
+    await addMember(project.id, invitee.user.id, 'pending');
+    const [m] = await membersOf(project.id);
+    // The owner's dialog was opened while pending; the invitee accepts before it is confirmed.
+    await http.post(`/v1/projects/${project.id}/team/me/accept`).set(invitee.auth).expect(200);
+    const res = await http
+      .delete(`/v1/projects/${project.id}/team/${m!.id}?status=pending`)
+      .set(owner.auth)
+      .expect(409);
+    expect(res.body.code).toBe('INVITE_NOT_PENDING');
+    expect(await membershipOf(project.id, invitee.user.id)).toMatchObject({ status: 'accepted' });
+  });
+
+  it('is still 404 for a member id that is not there, and refuses any other status value', async () => {
+    const http = await start();
+    const { owner, project } = await scene();
+    await http
+      .delete(`/v1/projects/${project.id}/team/${newId()}?status=pending`)
+      .set(owner.auth)
+      .expect(404);
+    await http
+      .delete(`/v1/projects/${project.id}/team/${newId()}?status=accepted`)
+      .set(owner.auth)
+      .expect(400);
+  });
+});
+
 describe('accept and reject', () => {
   async function invited(over: { isPublic?: boolean } = {}) {
     const s = await scene(over);
