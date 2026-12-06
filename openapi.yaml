@@ -593,6 +593,60 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /v1/me/verification-email:
+    post:
+      operationId: resendVerificationEmail
+      tags:
+        - me
+      summary: Resend the sign-up confirmation email
+      description: 'For an unconfirmed `auth0|` (email and password) login: asks Auth0 to email a new confirmation link. Rate-limited per user (1 a minute, 5 a day). Reachable while the email is unconfirmed, so any "email must be verified" guard must allow this route.'
+      security:
+        - bearerAuth: []
+      responses:
+        "202":
+          description: Auth0 queued the email
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  queued:
+                    type: boolean
+                    enum:
+                      - true
+                required:
+                  - queued
+                additionalProperties: false
+        "401":
+          description: "UNAUTHENTICATED: no access token, or one that is invalid or expired"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: "NOT_FOUND: the account no longer exists"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: "EMAIL_ALREADY_VERIFIED: nothing to resend (no Auth0 call); or VERIFICATION_NOT_APPLICABLE: not an `auth0|` login (a social provider vouches for its email)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          description: "RATE_LIMITED: over the per-minute or per-day budget; see Retry-After"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: "INTEGRATION_UNAVAILABLE: Auth0 Management API not configured or failing, AUTH_UNAVAILABLE or DATABASE_UNAVAILABLE"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
   /v1/me/profile:
     get:
       operationId: getMyProfile

@@ -41,3 +41,12 @@ Authorization: Bearer {{accessToken}}
 # account on the next request.
 DELETE {{baseUrl}}/v1/me
 Authorization: Bearer {{accessToken}}
+
+###
+# @name resendVerificationEmail
+# 202 {"queued":true}: Auth0 emails a new confirmation link. For an unconfirmed
+# `auth0|` login only: 409 EMAIL_ALREADY_VERIFIED or VERIFICATION_NOT_APPLICABLE
+# (social login) make no Auth0 call. 429 after 1 a minute / 5 a day (Retry-After).
+# 503 INTEGRATION_UNAVAILABLE when the Management API is not configured or fails.
+POST {{baseUrl}}/v1/me/verification-email
+Authorization: Bearer {{accessToken}}

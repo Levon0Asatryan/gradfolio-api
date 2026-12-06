@@ -5,6 +5,7 @@ export const RATE_BUDGETS = [
   'ai',
   'pdf',
   'email',
+  'verification',
   'upload',
   'lookup',
   'browse',

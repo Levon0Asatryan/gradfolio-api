@@ -137,6 +137,9 @@ const rateLimit = {
   RESUME_MAX_BYTES: z.coerce.number().int().min(1000).max(4_000_000).default(2_000_000),
   RESUME_RENDER_TIMEOUT_MS: z.coerce.number().int().min(100).max(10_000).default(5000),
   RATE_LIMIT_EMAIL: z.coerce.number().int().min(1).max(1000).default(10),
+  // Resending the sign-up confirmation email (NEW-1): per minute and per day, per user.
+  RATE_LIMIT_VERIFICATION_PER_MINUTE: z.coerce.number().int().min(1).max(100).default(1),
+  RATE_LIMIT_VERIFICATION_PER_DAY: z.coerce.number().int().min(1).max(1000).default(5),
   EMAIL_DELIVERY_ENABLED: envBoolean('false'),
   EMAIL_PROVIDER: z.enum(['sendgrid', 'resend']).default('sendgrid'),
   SENDGRID_API_KEY: z

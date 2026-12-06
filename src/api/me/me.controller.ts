@@ -6,6 +6,8 @@ import type { MeResponse } from './dto/me.dto.js';
 import { FileUrlService } from '../files/services/file-url.service.js';
 import { AccountService } from './services/account.service.js';
 import { OnboardingService } from './services/onboarding.service.js';
+import { VerificationEmailService } from './services/verification-email.service.js';
+import { RateBudget } from '../rate-limit/decorators/rate-budget.decorator.js';
 
 @Controller('me')
 export class MeController {
@@ -13,6 +15,7 @@ export class MeController {
     private readonly onboarding: OnboardingService,
     private readonly account: AccountService,
     private readonly files: FileUrlService,
+    private readonly verification: VerificationEmailService,
   ) {}
 
   /** The caller's own account; the first call after a login creates it. */
@@ -41,6 +44,21 @@ export class MeController {
   async completeOnboarding(@CurrentUser() user: UserRow): Promise<{ onboarded: true }> {
     await this.onboarding.complete(user.id);
     return { onboarded: true };
+  }
+
+  /**
+   * Sends the sign-up confirmation email again. Reachable while the email is
+   * unconfirmed: any "email must be verified" guard must let this route through.
+   */
+  @Post('verification-email')
+  @HttpCode(202)
+  @RateBudget('verification')
+  async resendVerificationEmail(
+    @CurrentUser() user: UserRow,
+    @Req() req: AuthenticatedRequest,
+  ): Promise<{ queued: true }> {
+    await this.verification.resend(user, req.auth?.emailVerified === true);
+    return { queued: true };
   }
 
   /** Deletes the caller's account and all its data. The frontend then signs out. */
