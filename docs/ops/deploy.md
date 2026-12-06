@@ -185,7 +185,7 @@ failed/uncertain rows using [email.md](../modules/m8/email.md) without logging
 addresses. If any check fails, set the job back to false with the same command
 and reconcile the row.
 The schedule was enabled on 2026-12-06 on Levon's approval, before every check in the full
-[M8 verification](../modules/m8/verification.md) was recorded (signed webhook test, domain
+[M8 verification](../modules/m8/verification.md) was recorded (the signed webhook test passed later the same day; domain
 authentication and the other-language mails are open).
 
 The schedule is one Cloud Scheduler HTTP job that calls the Cloud Run Jobs
