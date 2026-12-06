@@ -92,6 +92,15 @@ enter them as secret versions through the Cloud Console or `gcloud secrets
 versions add ... --data-file=-` from a private terminal. Give the sender job a
 Mail Send-only SendGrid key; give the API the signed webhook public verification key.
 
+**State on QA, verified 2026-12-06 (there is no production):** the Cloud Scheduler API is
+on; the job `gradfolio-email-worker` exists (image = the API image, `EMAIL_FROM` and
+`EMAIL_REPLY_TO` = `gradfolio.app@gmail.com`, the verified Single Sender); the schedule
+`gradfolio-email-worker-schedule` runs every five minutes; **delivery is on**
+(`EMAIL_DELIVERY_ENABLED=true`, Levon approved 2026-12-06). Sending stops when the SendGrid
+trial ends on **2026-12-22**: pause the schedule and set delivery to false then (reminder
+below). Mail from this sender lands in spam until a domain is authenticated (see
+"Known limit"). The steps below are what was run, in order.
+
 After the secrets exist, the owner can provision the disabled worker. Replace
 `<verified-sender>`, `<reply-to>`, `<auth0-issuer>`, `<image-sha>` with values checked
 in the current deployment. The worker has its own service identity with DML
@@ -99,6 +108,7 @@ database access and only its own sending secrets. The API identity receives only
 the webhook and unsubscribe secrets. The exact job definition is:
 
 ```sh
+gcloud services enable cloudscheduler.googleapis.com
 gcloud iam service-accounts create gradfolio-email-run \
   --display-name='Gradfolio invitation email worker'
 gcloud projects add-iam-policy-binding project-33e407b5-7fd5-485d-8dc \
@@ -119,6 +129,12 @@ gcloud secrets add-iam-policy-binding gradfolio-sendgrid-webhook-key \
 gcloud secrets add-iam-policy-binding gradfolio-email-unsubscribe-secret \
   --member='serviceAccount:gradfolio-api-run@project-33e407b5-7fd5-485d-8dc.iam.gserviceaccount.com' \
   --role='roles/secretmanager.secretAccessor'
+# Needed for the deploy workflow's `gcloud run jobs update --image` (missing from the
+# first version of these steps; the deploy step failed without it):
+gcloud iam service-accounts add-iam-policy-binding \
+  gradfolio-email-run@project-33e407b5-7fd5-485d-8dc.iam.gserviceaccount.com \
+  --member='serviceAccount:gradfolio-deployer@project-33e407b5-7fd5-485d-8dc.iam.gserviceaccount.com' \
+  --role='roles/iam.serviceAccountUser'
 gcloud run services update gradfolio-api --region us-east1 \
   --update-secrets SENDGRID_WEBHOOK_PUBLIC_KEY=gradfolio-sendgrid-webhook-key:latest,EMAIL_UNSUBSCRIBE_SECRET=gradfolio-email-unsubscribe-secret:latest
 gcloud run jobs create gradfolio-email-worker --region us-east1 \
@@ -132,27 +148,33 @@ gcloud run jobs create gradfolio-email-worker --region us-east1 \
   --set-secrets DATABASE_URL=gradfolio-database-url:latest,SENDGRID_API_KEY=gradfolio-sendgrid-api-key:latest,EMAIL_UNSUBSCRIBE_SECRET=gradfolio-email-unsubscribe-secret:latest
 ```
 
+If you script the job inline and `--args` or `--set-env-vars` values contain commas, use
+gcloud's alternate delimiter (`--args=^#^a,b#c`); the commands above have no such value.
+
 Create a SendGrid webhook for
 `https://gradfolio-api-1058577031182.us-east1.run.app/v1/email/webhooks/sendgrid`,
 enable Signed Event Webhook, subscribe to Bounce and Spam Reports, and store its base64 ECDSA public key
 in `gradfolio-sendgrid-webhook-key`. Confirm the API returns 400 on unsigned
-requests and 200 for a signed test event. The API and job must share the same
+requests and 200 for a signed test event. QA: unsigned POST gave 400 (2026-12-06); the
+signed test event ("Test your integration" in SendGrid) is **pending**. The API and job must share the same
 unsubscribe secret; rotating it invalidates earlier links.
 
-Test one controlled invitation before enabling the job. Set
+One controlled invitation was tested before the schedule existed (2026-12-06, result in
+[verification](../modules/m8/verification.md)). Method: set
 `EMAIL_DELIVERY_ENABLED=true` **on the job only** with
 `gcloud run jobs update gradfolio-email-worker --region us-east1 --update-env-vars EMAIL_DELIVERY_ENABLED=true`,
 then run `gcloud run jobs execute gradfolio-email-worker --region us-east1 --wait`
 once and inspect
-the test mailbox. Confirm SPF/DKIM, sender, three scripts, `/teams`, unsubscribe,
+the test mailbox. Check SPF/DKIM, sender, three scripts, `/teams`, unsubscribe,
 signed bounce/complaint, and that a second execution sends no duplicate. Query
 failed/uncertain rows using [email.md](../modules/m8/email.md) without logging
 addresses. If any check fails, set the job back to false with the same command
 and reconcile the row.
-Do not enable a schedule until the full [M8 verification](../modules/m8/verification.md)
-is recorded.
+The schedule was enabled on 2026-12-06 on Levon's approval, before every check in the full
+[M8 verification](../modules/m8/verification.md) was recorded (signed webhook test, domain
+authentication and the other-language mails are open).
 
-When ready, create one Cloud Scheduler HTTP job that calls the Cloud Run Jobs
+The schedule is one Cloud Scheduler HTTP job that calls the Cloud Run Jobs
 `run` API every five minutes, using an OAuth token from a dedicated invoker
 identity scoped to this one job:
 
@@ -169,9 +191,22 @@ gcloud scheduler jobs create http gradfolio-email-worker-schedule \
   --oauth-service-account-email=gradfolio-email-scheduler@project-33e407b5-7fd5-485d-8dc.iam.gserviceaccount.com
 ```
 
-Add a log-based alert for job failures and nonzero failed/uncertain outbox
-counts. Set GitHub Actions variable
-`GCP_EMAIL_JOB=gradfolio-email-worker` so future deploys update the worker image.
+**Not done yet:** a log-based alert for job failures and nonzero failed/uncertain outbox
+counts (tracker follow-up). GitHub Actions variable `GCP_EMAIL_JOB=gradfolio-email-worker`
+is set, so deploys update the worker image (this needs the `serviceAccountUser` binding
+above). The first scheduled run fired at 17:53 UTC on 2026-12-06. Cost: Cloud Scheduler's
+first three jobs per billing account are free, then $0.10 a month per job (price re-checked
+2026-12-06); the executions are short.
+
+**Known limit:** the sender is a Gmail address under Single Sender Verification, with no
+SPF/DKIM of our own domain, so Gmail put the first invite in **spam**. The fix is to
+authenticate a domain in SendGrid; no domain is bought (waiting on Levon's decision,
+tracker follow-up).
+
+**Trial end, 2026-12-22:** SendGrid sending stops. Before then pause the schedule
+(`gcloud scheduler jobs pause gradfolio-email-worker-schedule --location us-east1`) and set
+`EMAIL_DELIVERY_ENABLED=false` on the job, unless a permanent provider is chosen (M8-T22).
+
 Pause the schedule and set delivery false before rotating credentials, changing
 sender or rolling back. The API's old revision is compatible with the additive
 email schema; leave it in place on rollback.
@@ -209,6 +244,37 @@ The migrator needs no restart: each job run reads `:latest`. Check `/readyz` aft
 
 Billing account `014600-F5EF22-FD7F35`: budget `Cost-Alert`, 10 USD, notifies at 90% and 100%. With min instances 1 the monthly
 total (about $19.3) exceeds it: raise it or set min 0. `gcloud billing budgets list --billing-account=014600-F5EF22-FD7F35`.
+
+## Uptime checks and alerts (NEW-5)
+
+Created 2026-12-06 on QA (no production). Two Cloud Monitoring uptime checks, each an HTTPS GET every 5 minutes with a 10 s
+timeout from `usa-oregon`, `usa-virginia` and `europe`:
+
+- `gradfolio-api-readyz`: `/readyz` on the Cloud Run API host;
+- `gradfolio-frontend-home`: `/` on `gradfolio-navy.vercel.app`.
+
+Two alert policies, "Uptime failing: api-readyz" and "Uptime failing: frontend-home", fire when the check fails in 2 or more
+regions for at least one evaluation. They notify the email channel "Gradfolio uptime alerts" (Levon's GCP account address; not
+written here) and auto-close after 30 minutes. **Not yet tested by an induced failure.**
+
+Cost: about 52,000 executions a month, under the 1,000,000 a month free tier, so $0. Alert policies on uptime metrics are not
+charged. Cost page re-checked 2026-12-06; Google plans to charge for alerting no sooner than 2027-09-01, so re-check then.
+
+Commands (generic; `<host>` is the API's Cloud Run host, `<channel-id>` the notification channel):
+
+```sh
+gcloud monitoring uptime create gradfolio-api-readyz \
+  --resource-type=uptime-url --resource-labels=host=<host>,project_id=project-33e407b5-7fd5-485d-8dc \
+  --protocol=https --path=/readyz --period=5 --timeout=10 \
+  --regions=usa-oregon,usa-virginia,europe
+gcloud monitoring uptime create gradfolio-frontend-home \
+  --resource-type=uptime-url --resource-labels=host=gradfolio-navy.vercel.app,project_id=project-33e407b5-7fd5-485d-8dc \
+  --protocol=https --path=/ --period=5 --timeout=10 \
+  --regions=usa-oregon,usa-virginia,europe
+```
+
+The channel and the policies went through the Monitoring REST API (`projects.notificationChannels.create`, type `email`; then
+`projects.alertPolicies.create`) on the `uptime_check/check_passed` metric, with the thresholds above.
 
 ## Break-glass database access
 
