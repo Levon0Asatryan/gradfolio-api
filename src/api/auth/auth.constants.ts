@@ -10,6 +10,9 @@ export const IS_PUBLIC = 'gradfolio:isPublic';
 /** Route metadata set by @OptionalAuth(). */
 export const IS_OPTIONAL_AUTH = 'gradfolio:isOptionalAuth';
 
+/** Route metadata set by @AllowUnverifiedEmail(). */
+export const ALLOW_UNVERIFIED_EMAIL = 'gradfolio:allowUnverifiedEmail';
+
 /** A request after the access-token guard: `auth` is set on every non-public route. */
 export interface AuthenticatedRequest extends Request {
   auth?: AccessTokenIdentity;

@@ -7,6 +7,7 @@ import {
   CLAIM_LIMITS,
   CLAIM_NAMESPACE,
   createAccessTokenVerifier,
+  needsEmailConfirmation,
   type KeySetTiming,
   type VerifierConfig,
 } from './access-token.js';
@@ -52,6 +53,24 @@ async function verdict(v: AccessTokenVerifier, token: string): Promise<string> {
     throw err;
   }
 }
+
+describe('needsEmailConfirmation', () => {
+  const id = (sub: string, emailVerified: boolean, present?: boolean) => ({
+    sub,
+    emailVerified,
+    ...(present === undefined ? {} : { emailVerificationPresent: present }),
+  });
+
+  it.each([
+    ['email/password, explicitly unconfirmed', id('auth0|1', false, true), true],
+    ['email/password, confirmed', id('auth0|1', true, true), false],
+    ['email/password, claim absent', id('auth0|1', false), false],
+    ['social, explicitly unconfirmed', id('google-oauth2|1', false, true), false],
+    ['github, explicitly unconfirmed', id('github|1', false, true), false],
+  ])('%s', (_name, identity, expected) => {
+    expect(needsEmailConfirmation(identity)).toBe(expected);
+  });
+});
 
 describe('access token verification', () => {
   it('accepts a valid token and reads the identity from it', async () => {

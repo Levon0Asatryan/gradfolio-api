@@ -139,7 +139,7 @@ describe('GET /v1/me', () => {
 
   it('makes verified follow email_verified, both ways', async () => {
     const http = await start();
-    const sub = `auth0|${newId()}`;
+    const sub = `google-oauth2|${newId()}`;
     const seen: boolean[] = [];
     for (const verified of [false, true, false]) {
       const res = await http
@@ -245,4 +245,50 @@ describe('two first requests at once (barrier)', () => {
       }
     },
   );
+});
+
+describe('an unconfirmed email/password sign-up (VER-API)', () => {
+  const unconfirmed = (sub: string): TokenClaims => ({
+    sub,
+    profile: { email: 'new@example.com', email_verified: false, identities: ['auth0'] },
+  });
+
+  it('is refused with 403 EMAIL_NOT_VERIFIED and gets no account', async () => {
+    const http = await start();
+    const sub = `auth0|${newId()}`;
+
+    const res = await http
+      .get('/v1/me')
+      .set(await as(unconfirmed(sub)))
+      .expect(403);
+    expect(res.body).toEqual({
+      code: 'EMAIL_NOT_VERIFIED',
+      message: 'confirm your email address to continue',
+    });
+    expect(await rowsFor(sub)).toHaveLength(0);
+  });
+
+  it('is served normally once Auth0 reports the address confirmed', async () => {
+    const http = await start();
+    const sub = `auth0|${newId()}`;
+
+    await http
+      .get('/v1/me')
+      .set(await as(unconfirmed(sub)))
+      .expect(403);
+    await http
+      .get('/v1/me')
+      .set(await as({ sub, profile: { email: 'new@example.com', email_verified: true } }))
+      .expect(200);
+    expect(await rowsFor(sub)).toHaveLength(1);
+  });
+
+  it('does not touch a social login that the provider left unconfirmed', async () => {
+    const http = await start();
+    const sub = `google-oauth2|${newId()}`;
+    await http
+      .get('/v1/me')
+      .set(await as(google(sub, { email_verified: false })))
+      .expect(200);
+  });
 });

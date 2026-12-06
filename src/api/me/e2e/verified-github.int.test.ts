@@ -50,7 +50,7 @@ async function withGithub(
   status: 'connected' | 'linking' | 'not_connected',
   emailVerified: boolean,
 ) {
-  const sub = `auth0|${newId()}`;
+  const sub = `google-oauth2|${newId()}`;
   const user = await createUser(db, { auth0Id: sub, verified: true });
   await db
     .insertInto('integrations')
@@ -98,8 +98,11 @@ describe('verified counts a connected GitHub', () => {
   it('another student’s connected GitHub does not make the caller verified (second user)', async () => {
     const http = await start();
     await withGithub('connected', false);
-    const plain = await createUser(db, { auth0Id: 'auth0|plain', verified: true });
-    const token = await tenant.sign({ sub: 'auth0|plain', profile: { email_verified: false } });
+    const plain = await createUser(db, { auth0Id: 'google-oauth2|plain', verified: true });
+    const token = await tenant.sign({
+      sub: 'google-oauth2|plain',
+      profile: { email_verified: false },
+    });
     await http
       .get('/v1/me')
       .set({ Authorization: `Bearer ${token}` })

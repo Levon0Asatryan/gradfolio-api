@@ -405,7 +405,7 @@ describe('email preferences and invitation outbox', () => {
 
   it('refreshes the account email and verification together, preserving known state for absent claims', async () => {
     const user = await createUser(db, {
-      auth0Id: `auth0|email-sync-${randomUUID()}`,
+      auth0Id: `google-oauth2|email-sync-${randomUUID()}`,
       email: 'old@example.com',
       emailVerified: false,
     });

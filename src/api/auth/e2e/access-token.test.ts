@@ -166,6 +166,70 @@ describe('the access-token guard', () => {
   });
 });
 
+describe('unconfirmed email/password sign-ups (VER-API)', () => {
+  const EMAIL_NOT_VERIFIED = {
+    code: 'EMAIL_NOT_VERIFIED',
+    message: 'confirm your email address to continue',
+  };
+  const unconfirmed = (sub = 'auth0|abc') =>
+    tenant.sign({ sub, profile: { email: 'a@example.test', email_verified: false } });
+
+  it('answers 403 EMAIL_NOT_VERIFIED on a protected route, without logging the address', async () => {
+    const http = await start();
+    const res = await http
+      .get('/v1/probe')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+    expect(res.body).toEqual(EMAIL_NOT_VERIFIED);
+    expect(logs.text()).not.toContain('a@example.test');
+  });
+
+  it('answers 403 on a route that reads a token optionally, and on an expensive one', async () => {
+    const http = await start();
+    await http
+      .get('/v1/probe/optional')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+    await http
+      .get('/v1/probe/import')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+  });
+
+  it('lets an @AllowUnverifiedEmail() route through, with the verified subject', async () => {
+    const http = await start();
+    const res = await http
+      .get('/v1/probe/unverified-ok')
+      .set(bearer(await unconfirmed('auth0|xyz')))
+      .expect(200);
+    expect(res.body).toEqual({ sub: 'auth0|xyz' });
+  });
+
+  it('leaves public routes alone', async () => {
+    const http = await start();
+    await http
+      .get('/v1/probe/public')
+      .set(bearer(await unconfirmed()))
+      .expect(200);
+  });
+
+  it.each([
+    ['a confirmed email/password user', 'auth0|abc', { email_verified: true }],
+    ['an email/password user with no claim', 'auth0|abc', {}],
+    ['a social login the provider did not confirm', 'google-oauth2|1', { email_verified: false }],
+    ['a GitHub login the provider did not confirm', 'github|1', { email_verified: false }],
+  ])('lets %s through', async (_name, sub, profile) => {
+    const http = await start();
+    const token = await tenant.sign({ sub, profile });
+    await http.get('/v1/probe').set(bearer(token)).expect(200);
+  });
+
+  it('does not turn a bad token into a 403', async () => {
+    const http = await start();
+    await http.get('/v1/probe').set(bearer('not.a.jwt')).expect(401);
+  });
+});
+
 describe('the route policy', () => {
   it('protects a route that does not say otherwise', async () => {
     const http = await start();

@@ -26,6 +26,23 @@ export interface AccessTokenIdentity {
   identities: string[];
 }
 
+/**
+ * Whether the token belongs to an email/password sign-up whose address Auth0 has
+ * not confirmed (VER-API). Same rule as the frontend's `needsEmailVerification`:
+ * only Auth0's own database users (`auth0|...`) with an explicit
+ * `email_verified: false`. A social login arrives with the provider's word for
+ * the address, and a missing claim is not a "no" (a tenant without the Action).
+ */
+export function needsEmailConfirmation(
+  identity: Pick<AccessTokenIdentity, 'sub' | 'emailVerified' | 'emailVerificationPresent'>,
+): boolean {
+  return (
+    identity.sub.startsWith('auth0|') &&
+    identity.emailVerificationPresent === true &&
+    !identity.emailVerified
+  );
+}
+
 export interface AccessTokenVerifier {
   /** Throws UnauthenticatedError (401) or AuthUnavailableError (503). */
   verify(token: string): Promise<AccessTokenIdentity>;
