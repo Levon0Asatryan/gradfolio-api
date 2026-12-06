@@ -681,6 +681,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        "403":
+          description: "EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; only the confirmation-email resend route is open to it"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
         "404":
           description: "NOT_FOUND: the account no longer exists"
           content:
