@@ -31,6 +31,7 @@ describe('Auth0ManagementClient', () => {
     delete fake.linkBody;
     delete fake.unlinkStatus;
     delete fake.deleteUserStatus;
+    delete fake.verificationStatus;
     delete fake.onDeleteUser;
     fake.failureHeaders = {};
   });
@@ -289,6 +290,45 @@ describe('Auth0ManagementClient', () => {
         expect(e, String(status)).toBeInstanceOf(IntegrationUnavailableError);
       }
       expect(fake.users.has('auth0|ani')).toBe(true);
+    });
+  });
+
+  describe('sendVerificationEmail', () => {
+    it('posts the job for the user, with the M2M token and the application, and sends nothing else', async () => {
+      fake.withUser('auth0|ani');
+      await client().sendVerificationEmail('auth0|ani', 'spa-client');
+      const call = fake.callsTo('/api/v2/jobs/')[0]!;
+      expect([call.method, call.path]).toEqual(['POST', '/api/v2/jobs/verification-email']);
+      expect(call.authorization).toBe(`Bearer ${fake.m2mToken}`);
+      expect(call.body).toEqual({ user_id: 'auth0|ani', client_id: 'spa-client' });
+    });
+
+    it('leaves client_id out when none is configured', async () => {
+      fake.withUser('auth0|ani');
+      await client().sendVerificationEmail('auth0|ani');
+      expect(fake.callsTo('/api/v2/jobs/')[0]!.body).toEqual({ user_id: 'auth0|ani' });
+    });
+
+    it('any answer but 2xx is unavailable (503 to the caller); 429 holds the queue, 401 drops the token', async () => {
+      fake.withUser('auth0|ani');
+      for (const status of [400, 401, 403, 404, 429, 500]) {
+        fake.verificationStatus = status;
+        const e = await unavailable(client().sendVerificationEmail('auth0|ani'));
+        expect(e, String(status)).toBeInstanceOf(IntegrationUnavailableError);
+      }
+      fake.verificationStatus = 429;
+      fake.failureHeaders = { 'retry-after': '7' };
+      const e = (await unavailable(
+        client().sendVerificationEmail('auth0|ani'),
+      )) as IntegrationUnavailableError;
+      expect(e.headers).toBeDefined();
+    });
+
+    it('a failed M2M token is unavailable and sends no job', async () => {
+      fake.tokenStatus = 500;
+      const e = await unavailable(client().sendVerificationEmail('auth0|ani'));
+      expect(e).toBeInstanceOf(IntegrationUnavailableError);
+      expect(fake.callsTo('/api/v2/jobs/')).toHaveLength(0);
     });
   });
 });

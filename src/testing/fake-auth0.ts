@@ -55,6 +55,8 @@ export interface FakeAuth0 {
   linkBody?: Record<string, unknown>;
   /** Answer an unlink with this status instead; nothing is unlinked. */
   unlinkStatus?: number;
+  /** Answer a verification-email job with this status instead (and these headers). */
+  verificationStatus?: number;
   /** Answer a user delete with this status instead; nothing is deleted. */
   deleteUserStatus?: number;
   /** Runs when an unlink arrives, before it is applied (a test reads GitHub's side here). */
@@ -192,6 +194,27 @@ export function installFakeAuth0(tenant: TestTenant): FakeAuth0 {
 
     if (req.headers.authorization !== `Bearer ${fake.m2mToken}`) {
       return json(res, 401, { statusCode: 401, error: 'Unauthorized' });
+    }
+
+    if (url.pathname === '/api/v2/jobs/verification-email' && req.method === 'POST') {
+      if (fake.verificationStatus !== undefined) {
+        return json(
+          res,
+          fake.verificationStatus,
+          { statusCode: fake.verificationStatus },
+          fake.failureHeaders,
+        );
+      }
+      const userId = (body as { user_id?: unknown } | undefined)?.user_id;
+      if (typeof userId !== 'string') return json(res, 400, { statusCode: 400 });
+      if (!fake.users.has(userId)) return json(res, 404, { statusCode: 404, error: 'Not Found' });
+      // Auth0's job answer: 201 with the job (its shape per the Management API docs).
+      return json(res, 201, {
+        status: 'pending',
+        type: 'verification_email',
+        created_at: new Date().toISOString(),
+        id: 'job_fake',
+      });
     }
 
     const identities = /^\/api\/v2\/users\/([^/]+)\/identities$/.exec(url.pathname);

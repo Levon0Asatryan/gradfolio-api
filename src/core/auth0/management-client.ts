@@ -12,7 +12,7 @@ import { abortable, SpacedQueue } from './spaced-queue.js';
 /**
  * Auth0's Management API, as the machine-to-machine application (docs/modules/m7/plan.md
  * §2.2): read a user's linked identities (with their IdP tokens) and link a
- * second identity to a user. Nothing else.
+ * second identity to a user, send a verification email. Nothing else.
  *
  * - The M2M token comes from `POST {issuer}oauth/token` and is kept in memory
  *   until 60 s before it expires; concurrent callers share one fetch.
@@ -72,6 +72,13 @@ export type DeleteUserResult = 'deleted' | 'already_gone';
 export type UnlinkResult = 'unlinked' | 'already_gone';
 
 export interface Auth0Management {
+  /**
+   * Asks Auth0 to email the user a new verification link (`POST /jobs/verification-email`,
+   * scope `update:users`). Resolves once Auth0 has queued the job; any other answer
+   * is IntegrationUnavailableError. `clientId` picks the application whose
+   * template and redirect the email uses.
+   */
+  sendVerificationEmail(sub: string, clientId?: string, signal?: AbortSignal): Promise<void>;
   /**
    * Deletes the user and every identity linked to it (`DELETE /users/{id}`, scope
    * `delete:users`, which the M2M application does not have until the owner grants it).
@@ -179,6 +186,24 @@ export class Auth0ManagementClient implements Auth0Management {
       outcome: 'unknown',
       error: new IntegrationUnavailableError(`management api ${res.status}`),
     };
+  }
+
+  async sendVerificationEmail(sub: string, clientId?: string, signal?: AbortSignal): Promise<void> {
+    const url = this.apiUrl('jobs/verification-email');
+    let res: UpstreamResponse;
+    try {
+      res = await this.call(
+        url,
+        'POST',
+        { user_id: sub, ...(clientId === undefined ? {} : { client_id: clientId }) },
+        signal,
+      );
+    } catch (err) {
+      throw this.unavailable(err);
+    }
+    if (res.status >= 200 && res.status < 300) return;
+    this.refuseOwnCredentialProblems(res);
+    throw new IntegrationUnavailableError(`management api ${res.status}`);
   }
 
   async deleteUser(sub: string, signal?: AbortSignal): Promise<DeleteUserResult> {
