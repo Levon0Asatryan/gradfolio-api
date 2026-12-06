@@ -258,3 +258,14 @@ refresh-token rotation, or Branding. Those rows say "check in the dashboard".
 - [ ] **10.10 Leave the ID-token lifetime as is** (36000 s on `Gradfolio`). It only
       governs the SDK session cookie's ID token, and the API never accepts ID tokens.
       Noted so nobody "fixes" it while chasing the access-token lifetime.
+
+## 11. Password policy and protection (checked 2026-12-06)
+
+Checked by Levon on the one (QA) tenant.
+
+- Password strength: "Good", minimum length 8.
+- Brute-force protection: on.
+- Management API client scopes: reviewed and kept.
+- **Not enabled, needs a paid Auth0 plan:** password history, password dictionary and "Block
+  personal data". Known limit: an email/password account whose password equals its email can
+  be created (test accounts).

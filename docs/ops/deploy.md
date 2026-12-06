@@ -15,19 +15,30 @@ Every command needs the sandboxed gcloud: `eval "$(direnv export bash)"` and che
 | Frontend | `https://gradfolio-navy.vercel.app` (reads `API_BASE_URL` from Vercel)                                                                                                               |
 | Reserved | Paths ending in `z` (`/healthz`, `/livez`) are answered by Cloud Run's front end on `*.run.app` (a Google 404). Use `/health/live` (liveness) and `/readyz` (readiness) from outside |
 
+## Health paths (OBS-1)
+
+| Path           | Use                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------------------------------- |
+| `/health/live` | liveness; touches no dependency; reachable on `*.run.app`                                            |
+| `/readyz`      | readiness (`SELECT 1`); the deploy smoke test and the uptime check use it                            |
+| `/healthz`     | same answer as `/health/live`; for compose and CI only: Cloud Run answers its own 404 on `*.run.app` |
+
+Older plans and reports below `docs/modules/deploy/` still say `/healthz` for liveness; read `/health/live`.
+The Cloud Run service's own probe settings were not changed by OBS-1.
+
 ## Resources and monthly cost (us-east1, USD, 2026-10-05; plan §1.2 has the unit prices)
 
-| Resource                                             | Setting                                                                                                                               | Monthly                                      |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| Cloud SQL `gradfolio-db`                             | MySQL 8.4.11, Enterprise, `db-f1-micro`, zonal, private IP only, deletion protection                                                  | about $7.67                                  |
-| Cloud SQL storage                                    | 10 GiB SSD, auto-grow capped at 20 GiB                                                                                                | $1.70                                        |
-| Cloud SQL backups                                    | daily 03:00 UTC, 7 kept, no point-in-time recovery                                                                                    | about $0.10                                  |
-| Cloud Run service `gradfolio-api`                    | 1 vCPU, 512 MiB, concurrency 40, **min 1**, max 3                                                                                     | about $9.86 idle + requests                  |
-| Cloud Run job `gradfolio-migrate`                    | same image, seconds per run                                                                                                           | about $0                                     |
-| Artifact Registry `gradfolio`                        | keeps the 5 newest images                                                                                                             | about $0                                     |
-| Cloud Storage bucket `gradfolio-files-1058577031182` | `us-east1`, uniform access, public access prevention, no lifecycle rule; user uploads (avatars, hero images, project images and PDFs) | about $0 (5 GB free; under $0.50 worst case) |
-| Secret Manager (3 secrets), Logging, VPC egress      |                                                                                                                                       | about $0                                     |
-| **Total (min 1)** / with min 0                       |                                                                                                                                       | **about $19.3** / about $9.5                 |
+| Resource                                             | Setting                                                                                                                                                                                                              | Monthly                                      |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| Cloud SQL `gradfolio-db`                             | MySQL 8.4.11, Enterprise, `db-f1-micro`, zonal, private IP only, deletion protection                                                                                                                                 | about $7.67                                  |
+| Cloud SQL storage                                    | 10 GiB SSD, auto-grow capped at 20 GiB                                                                                                                                                                               | $1.70                                        |
+| Cloud SQL backups                                    | daily 03:00 UTC, 7 kept, no point-in-time recovery                                                                                                                                                                   | about $0.10                                  |
+| Cloud Run service `gradfolio-api`                    | 1 vCPU, 512 MiB, concurrency 40, **min 1**, max 3                                                                                                                                                                    | about $9.86 idle + requests                  |
+| Cloud Run job `gradfolio-migrate`                    | same image, seconds per run                                                                                                                                                                                          | about $0                                     |
+| Artifact Registry `gradfolio`                        | keeps the 5 newest images                                                                                                                                                                                            | about $0                                     |
+| Cloud Storage bucket `gradfolio-files-1058577031182` | `us-east1`, uniform access, public access prevention, `imports/` deleted after 1 day (rule applied 2026-12-06 from `docker/gcs-lifecycle.json`, M7-T8); user uploads (avatars, hero images, project images and PDFs) | about $0 (5 GB free; under $0.50 worst case) |
+| Secret Manager (3 secrets), Logging, VPC egress      |                                                                                                                                                                                                                      | about $0                                     |
+| **Total (min 1)** / with min 0                       |                                                                                                                                                                                                                      | **about $19.3** / about $9.5                 |
 
 Switch min instances: `gcloud run services update gradfolio-api --region us-east1 --min-instances 0|1`.
 The trial credit expires after 90 days; after that the card is billed.
@@ -155,8 +166,11 @@ Create a SendGrid webhook for
 `https://gradfolio-api-1058577031182.us-east1.run.app/v1/email/webhooks/sendgrid`,
 enable Signed Event Webhook, subscribe to Bounce and Spam Reports, and store its base64 ECDSA public key
 in `gradfolio-sendgrid-webhook-key`. Confirm the API returns 400 on unsigned
-requests and 200 for a signed test event. QA: unsigned POST gave 400 (2026-12-06); the
-signed test event ("Test your integration" in SendGrid) is **pending**. The API and job must share the same
+requests and 200 for a signed test event. QA: unsigned POST gave 400 (2026-12-06). The webhook
+"Gradfolio email feedback" (created 2026-10-25) was found **Disabled**; Levon enabled it on
+2026-12-06 (Bounced and Spam Reports, signed), and "Test your integration" answered 200 at
+18:19:33 UTC, so the key and the signature check match. Check that it is enabled after any
+SendGrid change (see [M8 verification](../modules/m8/verification.md)). The API and job must share the same
 unsubscribe secret; rotating it invalidates earlier links.
 
 One controlled invitation was tested before the schedule existed (2026-12-06, result in
@@ -171,7 +185,7 @@ failed/uncertain rows using [email.md](../modules/m8/email.md) without logging
 addresses. If any check fails, set the job back to false with the same command
 and reconcile the row.
 The schedule was enabled on 2026-12-06 on Levon's approval, before every check in the full
-[M8 verification](../modules/m8/verification.md) was recorded (signed webhook test, domain
+[M8 verification](../modules/m8/verification.md) was recorded (the signed webhook test passed later the same day; domain
 authentication and the other-language mails are open).
 
 The schedule is one Cloud Scheduler HTTP job that calls the Cloud Run Jobs
