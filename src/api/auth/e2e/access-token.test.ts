@@ -6,6 +6,7 @@ import { buildApp, captureLogs, type LogCapture, stubDb } from '../../../testing
 import { testConfig } from '../../../testing/database.js';
 import { b64url, startTestTenant, type TestTenant } from '../../../testing/jwks.js';
 import { ProbeController } from '../../../testing/probe.controller.js';
+import { VerificationEmailProbeController } from '../../../testing/verification-email.controller.js';
 
 /**
  * The access-token guard through the whole HTTP pipeline: every route needs a
@@ -42,7 +43,7 @@ async function start(env: NodeJS.ProcessEnv = {}) {
       ...env,
     }),
     stubDb(),
-    { controllers: [ProbeController], logs },
+    { controllers: [ProbeController, VerificationEmailProbeController], logs },
   );
   return request(app.getHttpServer());
 }
@@ -163,6 +164,72 @@ describe('the access-token guard', () => {
     const token = await tenant.sign({ iss: 'http://127.0.0.1:1/' });
     const res = await http.get('/v1/probe').set(bearer(token)).expect(503);
     expect(res.body.code).toBe('AUTH_UNAVAILABLE');
+  });
+});
+
+describe('unconfirmed email/password sign-ups (VER-API)', () => {
+  const EMAIL_NOT_VERIFIED = {
+    code: 'EMAIL_NOT_VERIFIED',
+    message: 'confirm your email address to continue',
+  };
+  const unconfirmed = (sub = 'auth0|abc') =>
+    tenant.sign({ sub, profile: { email: 'a@example.test', email_verified: false } });
+
+  it('answers 403 EMAIL_NOT_VERIFIED on a protected route, without logging the address', async () => {
+    const http = await start();
+    const res = await http
+      .get('/v1/probe')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+    expect(res.body).toEqual(EMAIL_NOT_VERIFIED);
+    expect(logs.text()).not.toContain('a@example.test');
+  });
+
+  it('answers 403 on a route that reads a token optionally, and on an expensive one', async () => {
+    const http = await start();
+    await http
+      .get('/v1/probe/optional')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+    await http
+      .get('/v1/probe/import')
+      .set(bearer(await unconfirmed()))
+      .expect(403);
+  });
+
+  it('lets the allowlisted resend route through, and only for that method and path', async () => {
+    const http = await start();
+    const token = await unconfirmed('auth0|xyz');
+    const res = await http.post('/v1/me/verification-email').set(bearer(token)).expect(201);
+    expect(res.body).toEqual({ sub: 'auth0|xyz' });
+    await http.post('/v1/me/verification-email/').set(bearer(token)).expect(201);
+    await http.get('/v1/me/verification-email').set(bearer(token)).expect(404);
+    await http.post('/v1/me/verification-emails').set(bearer(token)).expect(404);
+    await http.post('/v1/me/onboarding/complete').set(bearer(token)).expect(403);
+  });
+
+  it('leaves public routes alone', async () => {
+    const http = await start();
+    await http
+      .get('/v1/probe/public')
+      .set(bearer(await unconfirmed()))
+      .expect(200);
+  });
+
+  it.each([
+    ['a confirmed email/password user', 'auth0|abc', { email_verified: true }],
+    ['an email/password user with no claim', 'auth0|abc', {}],
+    ['a social login the provider did not confirm', 'google-oauth2|1', { email_verified: false }],
+    ['a GitHub login the provider did not confirm', 'github|1', { email_verified: false }],
+  ])('lets %s through', async (_name, sub, profile) => {
+    const http = await start();
+    const token = await tenant.sign({ sub, profile });
+    await http.get('/v1/probe').set(bearer(token)).expect(200);
+  });
+
+  it('does not turn a bad token into a 403', async () => {
+    const http = await start();
+    await http.get('/v1/probe').set(bearer('not.a.jwt')).expect(401);
   });
 });
 

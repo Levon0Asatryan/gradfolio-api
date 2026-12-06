@@ -31,6 +31,18 @@ export class UnauthenticatedError extends AppError {
 }
 
 /**
+ * 403: an email/password sign-up (`auth0|...`) that has not confirmed its address.
+ * The token is genuine, so this is not a 401 (the frontend would sign the user
+ * out); the account just may not use the API until Auth0 says `email_verified`.
+ */
+export class EmailNotVerifiedError extends AppError {
+  constructor() {
+    super('EMAIL_NOT_VERIFIED', 'confirm your email address to continue', 403);
+    this.logDetail = 'access refused: email address not confirmed';
+  }
+}
+
+/**
  * 503: the signing keys could not be consulted, so no token can be checked.
  * An outage is not the caller's fault, so it is never a 401.
  */

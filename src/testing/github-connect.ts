@@ -119,19 +119,23 @@ export function githubConnectHarness() {
       return request(app.getHttpServer());
     },
 
-    /** A user row, known to Auth0, and an access token; `emailVerified` false unless given. */
+    /**
+     * A user row, known to Auth0, and an access token. The token carries no
+     * `email_verified` claim unless `emailVerified` is given: an explicit `false` on an
+     * `auth0|...` subject is an unconfirmed sign-up, which the API refuses (VER-API).
+     */
     async student(
       sub: string,
-      {
-        emailVerified = false,
-        identities,
-      }: { emailVerified?: boolean; identities?: string[] } = {},
+      { emailVerified, identities }: { emailVerified?: boolean; identities?: string[] } = {},
     ): Promise<Student> {
       const user = await createUser(db, { auth0Id: sub, name: sub });
       auth0.withUser(sub);
       const token = await tenant.sign({
         sub,
-        profile: { email_verified: emailVerified, ...(identities ? { identities } : {}) },
+        profile: {
+          ...(emailVerified === undefined ? {} : { email_verified: emailVerified }),
+          ...(identities ? { identities } : {}),
+        },
       });
       return { id: user.id, sub, auth: { Authorization: `Bearer ${token}` } };
     },

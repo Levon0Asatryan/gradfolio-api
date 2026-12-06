@@ -219,6 +219,10 @@ const error = (description: string) => ({ description, schema: errorResponseSche
 /** The failures every authenticated route shares. */
 const authenticatedFailures = {
   '401': error('UNAUTHENTICATED: no access token, or one that is invalid or expired'),
+  '403': error(
+    'EMAIL_NOT_VERIFIED: an email/password sign-up that has not confirmed its address; ' +
+      'only the confirmation-email resend route is open to it',
+  ),
   '429': error('RATE_LIMITED: over budget; see the Retry-After header'),
   '503': error(
     'AUTH_UNAVAILABLE: Auth0 signing keys unreachable, or DATABASE_UNAVAILABLE: MySQL unreachable',
