@@ -159,7 +159,20 @@ export class TeamWriteService {
         .where('id', '=', memberId)
         .executeTakeFirst();
       if ((await deleteMember(trx, projectId, memberId, onlyIf)) === 0) {
-        if (removed === undefined) throw new NotFoundError('member');
+        // Nothing deleted: either the row is not pending any more, or it is gone (an account
+        // deletion removes memberships without this project's lock). The pre-read may predate
+        // that, so ask again with a locking read, which sees the latest committed row rather
+        // than this transaction's snapshot.
+        const still =
+          removed &&
+          (await trx
+            .selectFrom('projectTeamMembers')
+            .select('id')
+            .where('projectId', '=', projectId)
+            .where('id', '=', memberId)
+            .forUpdate()
+            .executeTakeFirst());
+        if (!still) throw new NotFoundError('member');
         throw new ConflictError('INVITE_NOT_PENDING', 'the invitation is not pending');
       }
       if (removed?.userId) await cancelInviteEmail(trx, projectId, removed.userId);
