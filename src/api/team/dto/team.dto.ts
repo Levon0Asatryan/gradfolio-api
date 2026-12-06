@@ -64,6 +64,23 @@ export const memberParamsSchema = z.object({
   memberId: z.string().meta({ description: 'The membership id (UUID)' }),
 });
 
+/**
+ * `status=pending`: remove only while the invitation is unanswered (the owner's "Cancel
+ * invitation"). An invitee who accepted meanwhile stays, and the answer is 409
+ * INVITE_NOT_PENDING (GF-QA-012). Without it, any membership is removed.
+ */
+export const removeMemberQuerySchema = z.strictObject({
+  status: z
+    .literal('pending')
+    .optional()
+    .meta({
+      description:
+        'Only `pending`: remove the membership only if the invitation is still unanswered; ' +
+        'otherwise 409 INVITE_NOT_PENDING. Omit to remove any membership.',
+    }),
+});
+export type RemoveMemberQuery = z.infer<typeof removeMemberQuerySchema>;
+
 export const lookupQuerySchema = z.strictObject({
   q: z
     .string()
