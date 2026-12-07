@@ -1,0 +1,15 @@
+[
+  {
+    "id": "cgr_K57391ROVllDaI8D",
+    "client_id": "fFLjR4Wti2BEjdnZDhvvNJwRLCjlMpnu",
+    "audience": "https://dev-wkthnyn8b8mjn5ae.us.auth0.com/api/v2/",
+    "scope": [
+      "read:users",
+      "update:users",
+      "delete:users",
+      "read:user_idp_tokens",
+      "delete:users_app_metadata"
+    ],
+    "subject_type": "client"
+  }
+]

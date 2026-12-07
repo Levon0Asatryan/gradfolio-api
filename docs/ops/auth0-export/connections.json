@@ -1,0 +1,113 @@
+[
+  {
+    "authentication": {
+      "active": true
+    },
+    "connected_accounts": {
+      "active": false
+    },
+    "id": "con_OCzViWbPvqVvv8k4",
+    "is_domain_connection": false,
+    "name": "GitHub",
+    "options": {
+      "admin_org": false,
+      "admin_public_key": false,
+      "admin_repo_hook": false,
+      "client_id": "Ov23lil2WfRmoKCAVk5g",
+      "delete_repo": false,
+      "email": true,
+      "follow": false,
+      "gist": false,
+      "notifications": false,
+      "profile": true,
+      "public_repo": true,
+      "read_org": false,
+      "read_public_key": false,
+      "read_repo_hook": false,
+      "read_user": true,
+      "repo": false,
+      "repo_deployment": false,
+      "repo_status": false,
+      "scope": ["user:email", "read:user", "public_repo"],
+      "write_org": false,
+      "write_public_key": false,
+      "write_repo_hook": false
+    },
+    "realms": ["GitHub"],
+    "strategy": "github"
+  },
+  {
+    "authentication": {
+      "active": true
+    },
+    "connected_accounts": {
+      "active": false
+    },
+    "id": "con_mKy8LT1bEkWj7fu1",
+    "is_domain_connection": false,
+    "name": "google-oauth2",
+    "options": {
+      "email": true,
+      "profile": true,
+      "scope": ["email", "profile"]
+    },
+    "realms": ["google-oauth2"],
+    "strategy": "google-oauth2"
+  },
+  {
+    "authentication": {
+      "active": true
+    },
+    "connected_accounts": {
+      "active": false
+    },
+    "id": "con_WAaPPSPlm4JmfCrr",
+    "is_domain_connection": false,
+    "name": "linkedin",
+    "options": {
+      "client_id": "",
+      "email": true,
+      "openid": true,
+      "profile": true,
+      "scope": ["email", "openid", "profile"],
+      "strategy_version": 3
+    },
+    "realms": ["linkedin"],
+    "strategy": "linkedin"
+  },
+  {
+    "authentication": {
+      "active": true
+    },
+    "connected_accounts": {
+      "active": false
+    },
+    "id": "con_xIkfHw5pQSHzOcT6",
+    "is_domain_connection": false,
+    "name": "Username-Password-Authentication",
+    "options": {
+      "authentication_methods": {
+        "passkey": {
+          "enabled": false
+        },
+        "password": {
+          "enabled": true
+        }
+      },
+      "brute_force_protection": true,
+      "mfa": {
+        "active": true,
+        "return_enroll_settings": true
+      },
+      "passkey_options": {
+        "challenge_ui": "both",
+        "local_enrollment_enabled": true,
+        "progressive_enrollment_enabled": true
+      },
+      "passwordPolicy": "good",
+      "strategy_version": 2
+    },
+    "realms": ["Username-Password-Authentication"],
+    "strategy": "auth0"
+  }
+]

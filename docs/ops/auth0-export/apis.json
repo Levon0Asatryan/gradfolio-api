@@ -1,0 +1,885 @@
+[
+  {
+    "id": "68ea24bfa2dd84b80769c73e",
+    "name": "Auth0 Management API",
+    "identifier": "https://dev-wkthnyn8b8mjn5ae.us.auth0.com/api/v2/",
+    "allow_offline_access": false,
+    "skip_consent_for_verifiable_first_party_clients": false,
+    "subject_type_authorization": {
+      "client": {
+        "policy": "require_client_grant"
+      },
+      "user": {
+        "policy": "allow_all"
+      }
+    },
+    "token_lifetime": 86400,
+    "token_lifetime_for_web": 7200,
+    "signing_alg": "RS256",
+    "scopes": [
+      {
+        "description": "Read Client Grants"
+      },
+      {
+        "description": "Create Client Grants"
+      },
+      {
+        "description": "Delete Client Grants"
+      },
+      {
+        "description": "Update Client Grants"
+      },
+      {
+        "description": "Read Users"
+      },
+      {
+        "description": "Update Users"
+      },
+      {
+        "description": "Delete Users"
+      },
+      {
+        "description": "Create Users"
+      },
+      {
+        "description": "Read Users App Metadata"
+      },
+      {
+        "description": "Update Users App Metadata"
+      },
+      {
+        "description": "Delete Users App Metadata"
+      },
+      {
+        "description": "Create Users App Metadata"
+      },
+      {
+        "description": "Read Custom User Blocks"
+      },
+      {
+        "description": "Create Custom User Blocks"
+      },
+      {
+        "description": "Delete Custom User Blocks"
+      },
+      {
+        "description": "Create User Tickets"
+      },
+      {
+        "description": "Read Clients"
+      },
+      {
+        "description": "Update Clients"
+      },
+      {
+        "description": "Delete Clients"
+      },
+      {
+        "description": "Create Clients"
+      },
+      {
+        "description": "Read Client Keys"
+      },
+      {
+        "description": "Update Client Keys"
+      },
+      {
+        "description": "Delete Client Keys"
+      },
+      {
+        "description": "Create Client Keys"
+      },
+      {
+        "description": "Read Client Credentials"
+      },
+      {
+        "description": "Update Client Credentials"
+      },
+      {
+        "description": "Delete Client Credentials"
+      },
+      {
+        "description": "Create Client Credentials"
+      },
+      {
+        "description": "Read Connections"
+      },
+      {
+        "description": "Update Connections"
+      },
+      {
+        "description": "Delete Connections"
+      },
+      {
+        "description": "Create Connections"
+      },
+      {
+        "description": "Read Resource Servers"
+      },
+      {
+        "description": "Update Resource Servers"
+      },
+      {
+        "description": "Delete Resource Servers"
+      },
+      {
+        "description": "Create Resource Servers"
+      },
+      {
+        "description": "Read Device Credentials"
+      },
+      {
+        "description": "Update Device Credentials"
+      },
+      {
+        "description": "Delete Device Credentials"
+      },
+      {
+        "description": "Create Device Credentials"
+      },
+      {
+        "description": "Read Rules"
+      },
+      {
+        "description": "Update Rules"
+      },
+      {
+        "description": "Delete Rules"
+      },
+      {
+        "description": "Create Rules"
+      },
+      {
+        "description": "Read Rules Configs"
+      },
+      {
+        "description": "Update Rules Configs"
+      },
+      {
+        "description": "Delete Rules Configs"
+      },
+      {
+        "description": "Read Hooks"
+      },
+      {
+        "description": "Update Hooks"
+      },
+      {
+        "description": "Delete Hooks"
+      },
+      {
+        "description": "Create Hooks"
+      },
+      {
+        "description": "Read Actions"
+      },
+      {
+        "description": "Update Actions"
+      },
+      {
+        "description": "Delete Actions"
+      },
+      {
+        "description": "Create Actions"
+      },
+      {
+        "description": "Read Email Provider"
+      },
+      {
+        "description": "Update Email Provider"
+      },
+      {
+        "description": "Delete Email Provider"
+      },
+      {
+        "description": "Create Email Provider"
+      },
+      {
+        "description": "Blacklist Tokens"
+      },
+      {
+        "description": "Read Stats"
+      },
+      {
+        "description": "Read Insights"
+      },
+      {
+        "description": "Read Tenant Settings"
+      },
+      {
+        "description": "Update Tenant Settings"
+      },
+      {
+        "description": "Read Logs"
+      },
+      {
+        "description": "Read logs relating to users"
+      },
+      {
+        "description": "Read Shields"
+      },
+      {
+        "description": "Create Shields"
+      },
+      {
+        "description": "Update Shields"
+      },
+      {
+        "description": "Delete Shields"
+      },
+      {
+        "description": "Read Anomaly Detection Blocks"
+      },
+      {
+        "description": "Delete Anomaly Detection Blocks"
+      },
+      {
+        "description": "Update Triggers"
+      },
+      {
+        "description": "Read Triggers"
+      },
+      {
+        "description": "Read User Grants"
+      },
+      {
+        "description": "Delete User Grants"
+      },
+      {
+        "description": "Read Guardian factors configuration"
+      },
+      {
+        "description": "Update Guardian factors"
+      },
+      {
+        "description": "Read Guardian enrollments"
+      },
+      {
+        "description": "Delete Guardian enrollments"
+      },
+      {
+        "description": "Create enrollment tickets for Guardian"
+      },
+      {
+        "description": "Read Users IDP tokens"
+      },
+      {
+        "description": "Create password checking jobs"
+      },
+      {
+        "description": "Deletes password checking job and all its resources"
+      },
+      {
+        "description": "Read custom domains configurations"
+      },
+      {
+        "description": "Delete custom domains configurations"
+      },
+      {
+        "description": "Configure new custom domains"
+      },
+      {
+        "description": "Update custom domain configurations"
+      },
+      {
+        "description": "Read email templates"
+      },
+      {
+        "description": "Create email templates"
+      },
+      {
+        "description": "Update email templates"
+      },
+      {
+        "description": "Read Multifactor Authentication policies"
+      },
+      {
+        "description": "Update Multifactor Authentication policies"
+      },
+      {
+        "description": "Read roles"
+      },
+      {
+        "description": "Create roles"
+      },
+      {
+        "description": "Delete roles"
+      },
+      {
+        "description": "Update roles"
+      },
+      {
+        "description": "Read prompts settings"
+      },
+      {
+        "description": "Update prompts settings"
+      },
+      {
+        "description": "Read branding settings"
+      },
+      {
+        "description": "Update branding settings"
+      },
+      {
+        "description": "Delete branding settings"
+      },
+      {
+        "description": "Read log_streams"
+      },
+      {
+        "description": "Create log_streams"
+      },
+      {
+        "description": "Delete log_streams"
+      },
+      {
+        "description": "Update log_streams"
+      },
+      {
+        "description": "Create signing keys"
+      },
+      {
+        "description": "Read signing keys"
+      },
+      {
+        "description": "Update signing keys"
+      },
+      {
+        "description": "Read entity limits"
+      },
+      {
+        "description": "Update entity limits"
+      },
+      {
+        "description": "Create role members"
+      },
+      {
+        "description": "Read role members"
+      },
+      {
+        "description": "Update role members"
+      },
+      {
+        "description": "Read entitlements"
+      },
+      {
+        "description": "Read attack protection"
+      },
+      {
+        "description": "Update attack protection"
+      },
+      {
+        "description": "Read organization summary"
+      },
+      {
+        "description": "Create Authentication Methods"
+      },
+      {
+        "description": "Read Authentication Methods"
+      },
+      {
+        "description": "Update Authentication Methods"
+      },
+      {
+        "description": "Delete Authentication Methods"
+      },
+      {
+        "description": "Read Organizations"
+      },
+      {
+        "description": "Update Organizations"
+      },
+      {
+        "description": "Create Organizations"
+      },
+      {
+        "description": "Delete Organizations"
+      },
+      {
+        "description": "Read Organization Discovery Domains"
+      },
+      {
+        "description": "Update Organization Discovery Domains"
+      },
+      {
+        "description": "Create Organization Discovery Domains"
+      },
+      {
+        "description": "Delete Organization Discovery Domains"
+      },
+      {
+        "description": "Create organization members"
+      },
+      {
+        "description": "Read organization members"
+      },
+      {
+        "description": "Delete organization members"
+      },
+      {
+        "description": "Create organization connections"
+      },
+      {
+        "description": "Read organization connections"
+      },
+      {
+        "description": "Update organization connections"
+      },
+      {
+        "description": "Delete organization connections"
+      },
+      {
+        "description": "Create organization member roles"
+      },
+      {
+        "description": "Read organization member roles"
+      },
+      {
+        "description": "Delete organization member roles"
+      },
+      {
+        "description": "Create organization invitations"
+      },
+      {
+        "description": "Read organization invitations"
+      },
+      {
+        "description": "Delete organization invitations"
+      },
+      {
+        "description": "Read SCIM configuration"
+      },
+      {
+        "description": "Create SCIM configuration"
+      },
+      {
+        "description": "Update SCIM configuration"
+      },
+      {
+        "description": "Delete SCIM configuration"
+      },
+      {
+        "description": "Create SCIM token"
+      },
+      {
+        "description": "Read SCIM token"
+      },
+      {
+        "description": "Delete SCIM token"
+      },
+      {
+        "description": "Read directory provisioning configurations"
+      },
+      {
+        "description": "Create directory provisioning configurations"
+      },
+      {
+        "description": "Update directory provisioning configurations"
+      },
+      {
+        "description": "Delete directory provisioning configurations"
+      },
+      {
+        "description": "Delete a Phone Notification Provider"
+      },
+      {
+        "description": "Create a Phone Notification Provider"
+      },
+      {
+        "description": "Read a Phone Notification Provider"
+      },
+      {
+        "description": "Update a Phone Notification Provider"
+      },
+      {
+        "description": "Delete a Phone Notification Template"
+      },
+      {
+        "description": "Create a Phone Notification Template"
+      },
+      {
+        "description": "Read a Phone Notification Template"
+      },
+      {
+        "description": "Update a Phone Notification Template"
+      },
+      {
+        "description": "Create encryption keys"
+      },
+      {
+        "description": "Read encryption keys"
+      },
+      {
+        "description": "Update encryption keys"
+      },
+      {
+        "description": "Delete encryption keys"
+      },
+      {
+        "description": "Read Sessions"
+      },
+      {
+        "description": "Update Sessions"
+      },
+      {
+        "description": "Delete Sessions"
+      },
+      {
+        "description": "Read Refresh Tokens"
+      },
+      {
+        "description": "Update Refresh Tokens"
+      },
+      {
+        "description": "Delete Refresh Tokens"
+      },
+      {
+        "description": "Create Self Service Profiles"
+      },
+      {
+        "description": "Read Self Service Profiles"
+      },
+      {
+        "description": "Update Self Service Profiles"
+      },
+      {
+        "description": "Delete Self Service Profiles"
+      },
+      {
+        "description": "Create SSO Access Tickets"
+      },
+      {
+        "description": "Delete SSO Access Tickets"
+      },
+      {
+        "description": "Read Forms"
+      },
+      {
+        "description": "Update Forms"
+      },
+      {
+        "description": "Delete Forms"
+      },
+      {
+        "description": "Create Forms"
+      },
+      {
+        "description": "Read Flows"
+      },
+      {
+        "description": "Update Flows"
+      },
+      {
+        "description": "Delete Flows"
+      },
+      {
+        "description": "Create Flows"
+      },
+      {
+        "description": "Read Flows Vault items"
+      },
+      {
+        "description": "Read Flows Vault connections"
+      },
+      {
+        "description": "Update Flows Vault connections"
+      },
+      {
+        "description": "Delete Flows Vault connections"
+      },
+      {
+        "description": "Create Flows Vault connections"
+      },
+      {
+        "description": "Read Flows Executions"
+      },
+      {
+        "description": "Delete Flows Executions"
+      },
+      {
+        "description": "Read Connections Options"
+      },
+      {
+        "description": "Update Connections Options"
+      },
+      {
+        "description": "Read Self Service Profile Custom Texts"
+      },
+      {
+        "description": "Update Self Service Profile Custom Texts"
+      },
+      {
+        "description": "Create Network ACLs"
+      },
+      {
+        "description": "Update Network ACLs"
+      },
+      {
+        "description": "Read Network ACLs"
+      },
+      {
+        "description": "Delete Network ACLs"
+      },
+      {
+        "description": "Delete Verifiable Digital Credential Templates"
+      },
+      {
+        "description": "Read Verifiable Digital Credential Templates"
+      },
+      {
+        "description": "Create Verifiable Digital Credential Templates"
+      },
+      {
+        "description": "Update Verifiable Digital Credential Templates"
+      },
+      {
+        "description": "Create Customer Provided Public Signing Keys"
+      },
+      {
+        "description": "Read Customer Provided Public Signing Keys"
+      },
+      {
+        "description": "Update Customer Provided Public Signing Keys"
+      },
+      {
+        "description": "Delete Customer Provided Public Signing Keys"
+      },
+      {
+        "description": "List Federated Connections Tokensets belonging to a user"
+      },
+      {
+        "description": "Delete Federated Connections Tokensets belonging to a user"
+      },
+      {
+        "description": "Create User Attribute Profiles"
+      },
+      {
+        "description": "Read User Attribute Profiles"
+      },
+      {
+        "description": "Update User Attribute Profiles"
+      },
+      {
+        "description": "Delete User Attribute Profiles"
+      },
+      {
+        "description": "Read event streams"
+      },
+      {
+        "description": "Create event streams"
+      },
+      {
+        "description": "Delete event streams"
+      },
+      {
+        "description": "Update event streams"
+      },
+      {
+        "description": "Read event stream deliveries"
+      },
+      {
+        "description": "Redeliver event(s) to an event stream"
+      },
+      {
+        "description": "Create Connection Profiles"
+      },
+      {
+        "description": "Read Connection Profiles"
+      },
+      {
+        "description": "Update Connection Profiles"
+      },
+      {
+        "description": "Delete Connection Profiles"
+      },
+      {
+        "description": "Create Groups"
+      },
+      {
+        "description": "Read Groups"
+      },
+      {
+        "description": "Update Groups"
+      },
+      {
+        "description": "Delete Groups"
+      },
+      {
+        "description": "Read Group Members"
+      },
+      {
+        "description": "Create Group Roles"
+      },
+      {
+        "description": "Delete Group Roles"
+      },
+      {
+        "description": "Read User Effective Permissions"
+      },
+      {
+        "description": "Read User Effective Roles"
+      },
+      {
+        "description": "Read Organization Member Effective Roles"
+      },
+      {
+        "description": "Read User Role Source Groups"
+      },
+      {
+        "description": "Read Organization Member Role Source Groups"
+      },
+      {
+        "description": "Read User Permission Source Roles"
+      },
+      {
+        "description": "Read Group Roles"
+      },
+      {
+        "description": "Read Organization Groups"
+      },
+      {
+        "description": "Create Organization Groups"
+      },
+      {
+        "description": "Delete Organization Groups"
+      },
+      {
+        "description": "Read Organization Group Roles"
+      },
+      {
+        "description": "Create Organization Group Roles"
+      },
+      {
+        "description": "Delete Organization Group Roles"
+      },
+      {
+        "description": "Create Token Exchange Profile"
+      },
+      {
+        "description": "Read Token Exchange Profiles"
+      },
+      {
+        "description": "Update Token Exchange Profile"
+      },
+      {
+        "description": "Delete Token Exchange Profile"
+      },
+      {
+        "description": "Read Organization Client Grants"
+      },
+      {
+        "description": "Create Organization Client Grants"
+      },
+      {
+        "description": "Delete Organization Client Grants"
+      },
+      {
+        "description": "Read Organization Clients"
+      },
+      {
+        "description": "Create Organization Clients"
+      },
+      {
+        "description": "Update Organization Clients"
+      },
+      {
+        "description": "Delete Organization Clients"
+      },
+      {
+        "description": "Read Events"
+      },
+      {
+        "description": "Create Rate Limit Policies"
+      },
+      {
+        "description": "Read Rate Limit Policies"
+      },
+      {
+        "description": "Update Rate Limit Policies"
+      },
+      {
+        "description": "Delete Rate Limit Policies"
+      },
+      {
+        "description": "Create Portals"
+      },
+      {
+        "description": "Read Portals"
+      },
+      {
+        "description": "Update Portals"
+      },
+      {
+        "description": "Delete Portals"
+      },
+      {
+        "description": "Create Network ACL Keys"
+      },
+      {
+        "description": "Update Network ACL Keys"
+      },
+      {
+        "description": "Read Network ACL Keys"
+      },
+      {
+        "description": "Delete Network ACL Keys"
+      },
+      {
+        "description": "Read Security Metrics"
+      },
+      {
+        "description": "Read connection keys"
+      },
+      {
+        "description": "Update connection keys"
+      },
+      {
+        "description": "Create connection keys"
+      },
+      {
+        "description": "Create Experimentation"
+      },
+      {
+        "description": "Read Experimentation"
+      },
+      {
+        "description": "Update Experimentation"
+      },
+      {
+        "description": "Delete Experimentation"
+      },
+      {
+        "description": "Create Client Profiles"
+      },
+      {
+        "description": "Read Client Profiles"
+      },
+      {
+        "description": "Update Client Profiles"
+      },
+      {
+        "description": "Delete Client Profiles"
+      }
+    ],
+    "is_system": true
+  },
+  {
+    "id": "6abfe6a015ee5f9188403fa2",
+    "name": "Gradfolio API",
+    "identifier": "https://api.gradfolio.app",
+    "allow_offline_access": true,
+    "skip_consent_for_verifiable_first_party_clients": true,
+    "subject_type_authorization": {
+      "client": {
+        "policy": "require_client_grant"
+      },
+      "user": {
+        "policy": "allow_all"
+      }
+    },
+    "token_lifetime": 3600,
+    "token_lifetime_for_web": 7200,
+    "signing_alg": "RS256",
+    "token_dialect": "access_token"
+  }
+]
