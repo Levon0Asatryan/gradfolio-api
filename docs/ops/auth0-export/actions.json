@@ -1,0 +1,53 @@
+{
+  "actions": [
+    {
+      "id": "bcf690c3-93a6-4693-8d24-acda3dd8d254",
+      "name": "Gradfolio access-token claims",
+      "supported_triggers": [
+        {
+          "id": "post-login",
+          "version": "v3"
+        }
+      ],
+      "created_at": "2026-10-02T17:15:45.653981573Z",
+      "updated_at": "2026-10-02T17:15:45.671253387Z",
+      "code": "/**\n * Adds namespaced profile claims to access tokens for the Gradfolio API only.\n * The API reads them to create the user's row and keep `verified` current\n * (gradfolio-api docs/m2-plan.md §3.4). Custom claims on an access token for a\n * custom API must be namespaced.\n */\nexports.onExecutePostLogin = async (event, api) => {\n  const AUDIENCE = 'https://api.gradfolio.app';\n  const NS = 'https://gradfolio.app/';\n  if (event.resource_server?.identifier !== AUDIENCE) return;\n\n  const u = event.user;\n  api.accessToken.setCustomClaim(`${NS}email_verified`, u.email_verified === true);\n  if (typeof u.email === 'string') api.accessToken.setCustomClaim(`${NS}email`, u.email);\n  if (typeof u.name === 'string') api.accessToken.setCustomClaim(`${NS}name`, u.name);\n  if (typeof u.picture === 'string') api.accessToken.setCustomClaim(`${NS}picture`, u.picture);\n  if (typeof u.headline === 'string') api.accessToken.setCustomClaim(`${NS}headline`, u.headline);\n  const providers = (u.identities ?? [])\n    .map((i) => i.provider)\n    .filter((p) => typeof p === 'string');\n  api.accessToken.setCustomClaim(`${NS}identities`, providers);\n};\n",
+      "dependencies": [],
+      "runtime": "node22",
+      "status": "built",
+      "secrets": [],
+      "current_version": {
+        "id": "ddd9e532-7b5c-4d88-8612-23d58ce93cbc",
+        "code": "/**\n * Adds namespaced profile claims to access tokens for the Gradfolio API only.\n * The API reads them to create the user's row and keep `verified` current\n * (gradfolio-api docs/m2-plan.md §3.4). Custom claims on an access token for a\n * custom API must be namespaced.\n */\nexports.onExecutePostLogin = async (event, api) => {\n  const AUDIENCE = 'https://api.gradfolio.app';\n  const NS = 'https://gradfolio.app/';\n  if (event.resource_server?.identifier !== AUDIENCE) return;\n\n  const u = event.user;\n  api.accessToken.setCustomClaim(`${NS}email_verified`, u.email_verified === true);\n  if (typeof u.email === 'string') api.accessToken.setCustomClaim(`${NS}email`, u.email);\n  if (typeof u.name === 'string') api.accessToken.setCustomClaim(`${NS}name`, u.name);\n  if (typeof u.picture === 'string') api.accessToken.setCustomClaim(`${NS}picture`, u.picture);\n  if (typeof u.headline === 'string') api.accessToken.setCustomClaim(`${NS}headline`, u.headline);\n  const providers = (u.identities ?? [])\n    .map((i) => i.provider)\n    .filter((p) => typeof p === 'string');\n  api.accessToken.setCustomClaim(`${NS}identities`, providers);\n};\n",
+        "runtime": "node22",
+        "status": "BUILT",
+        "number": 1,
+        "build_time": "2026-10-02T17:15:52.512846457Z",
+        "created_at": "2026-10-02T17:15:52.427710840Z",
+        "updated_at": "2026-10-02T17:15:52.513705016Z"
+      },
+      "deployed_version": {
+        "code": "/**\n * Adds namespaced profile claims to access tokens for the Gradfolio API only.\n * The API reads them to create the user's row and keep `verified` current\n * (gradfolio-api docs/m2-plan.md §3.4). Custom claims on an access token for a\n * custom API must be namespaced.\n */\nexports.onExecutePostLogin = async (event, api) => {\n  const AUDIENCE = 'https://api.gradfolio.app';\n  const NS = 'https://gradfolio.app/';\n  if (event.resource_server?.identifier !== AUDIENCE) return;\n\n  const u = event.user;\n  api.accessToken.setCustomClaim(`${NS}email_verified`, u.email_verified === true);\n  if (typeof u.email === 'string') api.accessToken.setCustomClaim(`${NS}email`, u.email);\n  if (typeof u.name === 'string') api.accessToken.setCustomClaim(`${NS}name`, u.name);\n  if (typeof u.picture === 'string') api.accessToken.setCustomClaim(`${NS}picture`, u.picture);\n  if (typeof u.headline === 'string') api.accessToken.setCustomClaim(`${NS}headline`, u.headline);\n  const providers = (u.identities ?? [])\n    .map((i) => i.provider)\n    .filter((p) => typeof p === 'string');\n  api.accessToken.setCustomClaim(`${NS}identities`, providers);\n};\n",
+        "dependencies": [],
+        "id": "ddd9e532-7b5c-4d88-8612-23d58ce93cbc",
+        "deployed": true,
+        "number": 1,
+        "built_at": "2026-10-02T17:15:52.512846457Z",
+        "secrets": [],
+        "status": "built",
+        "created_at": "2026-10-02T17:15:52.427710840Z",
+        "updated_at": "2026-10-02T17:15:52.513705016Z",
+        "runtime": "node22",
+        "supported_triggers": [
+          {
+            "id": "post-login",
+            "version": "v3"
+          }
+        ]
+      },
+      "all_changes_deployed": true
+    }
+  ],
+  "total": 1,
+  "per_page": 100
+}

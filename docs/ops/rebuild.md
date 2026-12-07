@@ -56,6 +56,27 @@ Follow [auth0-setup.md](auth0-setup.md) §1–§6 and §11 on a new tenant. What
 Keep: the tenant domain, the web app's client id and secret, the M2M client id and secret, the
 GitHub OAuth App's client id and secret (the API calls GitHub with it for repo import).
 
+**Exact old configuration:** [auth0-export/](auth0-export/) is the tenant's Management API
+export from 2026-12-07 (Auth0 CLI, `auth0 api get`), with every secret field removed and no
+users. Use it to copy settings one by one; it is not an import file. What it holds:
+
+| File                                                                | Highlights                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `tenant-settings.json`                                              | Friendly name "Gradfolio", locales `en`, `hy`; new Universal Login; logo `…/brand/auth0-logo-512.png`; colors primary `#2B47C4`, background `#FAFAFA`; impersonation off                                                             |
+| `clients.json`                                                      | "Gradfolio" (regular web; `authorization_code`, `refresh_token`); callbacks also include `/integrations/github/callback` on the frontend and localhost. "Gradfolio API (IdP tokens)" (M2M, `client_credentials`)                     |
+| `client-grants.json`                                                | M2M on the Management API: `read:users`, `update:users`, `delete:users`, `read:user_idp_tokens`, `delete:users_app_metadata`                                                                                                         |
+| `apis.json`                                                         | "Gradfolio API", `https://api.gradfolio.app`, RS256, token lifetime 3600 s                                                                                                                                                           |
+| `connections.json`                                                  | `Username-Password-Authentication` (password policy `good`, brute-force on); `GitHub` (own OAuth App, scopes `user:email`, `read:user`, `public_repo`); `google-oauth2` and `linkedin` (Auth0 dev keys; scopes email/profile/openid) |
+| `actions.json`, `post-login-bindings.json`                          | Action "Gradfolio access-token claims" (post-login, Node 22), the only binding: its full code is in the file                                                                                                                         |
+| `brute-force.json`, `suspicious-ip.json`, `breached-passwords.json` | Brute force on (block + notify user, 10 attempts); suspicious-IP throttling on; breached-password detection on (standard, no shields)                                                                                                |
+| `branding.json`, `prompts.json`                                     | Logo, favicon, colors; identifier-first off                                                                                                                                                                                          |
+
+Email templates were never customized (Auth0 defaults); no rules, roles or custom domain.
+The GitHub OAuth App (client id `Ov23lil2WfRmoKCAVk5g`, under Levon's GitHub → Settings →
+Developer settings → OAuth Apps) served both the Auth0 GitHub connection and the API's
+repo import; it was deleted with the rest. A rebuild creates a new one with callback
+`https://<tenant>/login/callback`.
+
 ## 4. GCP
 
 Use the sandboxed gcloud (`eval "$(direnv export bash)"`; check
@@ -242,8 +263,13 @@ next CI run on `main` deploys: build, migrate, candidate revision, `/readyz` smo
 
 ## 6. Vercel (frontend, `gradfolio` repo)
 
-Import `Levon0Asatryan/gradfolio` as a new Vercel project (framework Next.js, Node 22). Env vars
-(names from `gradfolio/.env.example`):
+Import `Levon0Asatryan/gradfolio` as a new Vercel project. The old project (`gradfolio`, team
+`levons-projects-4fb86c2e`) had: framework preset Next.js; default build (`next build --turbopack`
+from `package.json`); Node setting `22.x` while `package.json` `engines` asks for 24 (set 24.x);
+Git deploys from `main` (production) and every branch (previews); Deployment Protection =
+Vercel Authentication on all deployments except custom domains, so previews needed a Vercel
+login; no `vercel.json`; no custom domain (production alias `gradfolio-navy.vercel.app`). Env
+vars (names from `gradfolio/.env.example`):
 
 | Name                      | Environments                     | Value                                                 |
 | ------------------------- | -------------------------------- | ----------------------------------------------------- |
