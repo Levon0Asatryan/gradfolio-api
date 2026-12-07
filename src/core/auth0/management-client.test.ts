@@ -155,31 +155,30 @@ describe('Auth0ManagementClient', () => {
       timeoutMs: 200,
       spacingMs: 0,
     });
-    const result = await c.linkIdentity('auth0|x', 'header.e30.sig');
+    const result = await c.linkIdentity('auth0|x', { provider: 'github', userId: '7' });
     expect(result.outcome).toBe('unknown');
     gate.release();
     await t.close();
   });
 
   describe('linkIdentity', () => {
-    const idToken = (sub: string) =>
-      `h.${Buffer.from(JSON.stringify({ sub })).toString('base64url')}.s`;
+    const gh7 = { provider: 'github', userId: '7' } as const;
 
-    it('links, sending the id token as link_with', async () => {
+    it('links by provider and user_id, never with a link_with token', async () => {
       fake.withUser('auth0|ani');
-      expect(await client().linkIdentity('auth0|ani', idToken('github|7'))).toEqual({
-        outcome: 'linked',
-      });
+      expect(await client().linkIdentity('auth0|ani', gh7)).toEqual({ outcome: 'linked' });
       const call = fake.callsTo('/api/v2/users/')[0]!;
       expect(call.path).toBe('/api/v2/users/auth0%7Cani/identities');
-      expect(call.body).toEqual({ link_with: idToken('github|7') });
+      // link_with is refused by Auth0 when the M2M app calls with the frontend's id token
+      // ("JWT (link_with) contains an invalid aud claim", QA 2026-12-07).
+      expect(call.body).toEqual({ provider: 'github', user_id: '7' });
       expect(fake.users.get('auth0|ani')?.map((i) => i.provider)).toEqual(['auth0', 'github']);
     });
 
     it('a 4xx about the request is a refusal; 401, 403 and 429 were never processed', async () => {
       for (const status of [400, 404, 409]) {
         fake.linkStatus = status;
-        expect(await client().linkIdentity('auth0|ani', idToken('github|7'))).toEqual({
+        expect(await client().linkIdentity('auth0|ani', gh7)).toEqual({
           outcome: 'refused',
           status,
           detail: { error: null, message: null, errorCode: null },
@@ -187,18 +186,16 @@ describe('Auth0ManagementClient', () => {
       }
       for (const status of [401, 403, 429]) {
         fake.linkStatus = status;
-        const r = await client().linkIdentity('auth0|ani', idToken('github|7'));
+        const r = await client().linkIdentity('auth0|ani', gh7);
         expect(r.outcome, String(status)).toBe('not_attempted');
       }
     });
 
     it('a 5xx leaves the outcome unknown; a failed M2M token means nothing was sent', async () => {
       fake.linkStatus = 503;
-      expect((await client().linkIdentity('auth0|ani', idToken('github|7'))).outcome).toBe(
-        'unknown',
-      );
+      expect((await client().linkIdentity('auth0|ani', gh7)).outcome).toBe('unknown');
       fake.tokenStatus = 500;
-      const r = await client().linkIdentity('auth0|ani', idToken('github|7'));
+      const r = await client().linkIdentity('auth0|ani', gh7);
       expect(r.outcome).toBe('not_attempted');
       expect(fake.callsTo('/api/v2/')).toHaveLength(1);
     });
@@ -206,15 +203,14 @@ describe('Auth0ManagementClient', () => {
     it('an already-aborted caller sends nothing', async () => {
       const ctl = new AbortController();
       ctl.abort(new DOMException('gone', 'AbortError'));
-      const r = await client().linkIdentity('auth0|ani', idToken('github|7'), ctl.signal);
+      const r = await client().linkIdentity('auth0|ani', gh7, ctl.signal);
       expect(r.outcome).toBe('not_attempted');
       expect(fake.callsTo('/api/v2/')).toHaveLength(0);
     });
   });
 
   describe('a refusal’s own words', () => {
-    const idToken = (sub: string) =>
-      `h.${Buffer.from(JSON.stringify({ sub })).toString('base64url')}.s`;
+    const gh7 = { provider: 'github', userId: '7' } as const;
 
     it('carries Auth0’s error, message and code, cut and on one line, and nothing else', async () => {
       fake.linkStatus = 400;
@@ -225,7 +221,7 @@ describe('Auth0ManagementClient', () => {
         errorCode: 'invalid_body',
         access_token: 'must-not-travel',
       };
-      const r = await client().linkIdentity('auth0|ani', idToken('github|7'));
+      const r = await client().linkIdentity('auth0|ani', gh7);
       expect(r.outcome).toBe('refused');
       if (r.outcome !== 'refused') return;
       expect(r.detail.error).toBe('Bad Request');

@@ -115,19 +115,6 @@ function githubIdentity(id: string, token: string): FakeIdentity {
   };
 }
 
-/** The `sub` of an unverified JWT (the fake does not check what Auth0 would). */
-function subOf(jwt: unknown): string | undefined {
-  if (typeof jwt !== 'string') return undefined;
-  try {
-    const payload = JSON.parse(Buffer.from(jwt.split('.')[1] ?? '', 'base64url').toString()) as {
-      sub?: unknown;
-    };
-    return typeof payload.sub === 'string' ? payload.sub : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export function installFakeAuth0(tenant: TestTenant): FakeAuth0 {
   let gate: { arrived: () => void; released: Promise<void> } | undefined;
 
@@ -234,7 +221,22 @@ export function installFakeAuth0(tenant: TestTenant): FakeAuth0 {
         );
       }
       const primary = decodeURIComponent(identities[1]!);
-      const secondary = subOf((body as { link_with?: unknown } | undefined)?.link_with);
+      const sent = body as
+        { link_with?: unknown; provider?: unknown; user_id?: unknown } | undefined;
+      // As Auth0 does: a link_with token issued to another application (the frontend's) is
+      // refused when the M2M application calls (production body, QA 2026-12-07).
+      if (sent?.link_with !== undefined) {
+        return json(res, 400, {
+          statusCode: 400,
+          error: 'Bad Request',
+          message: 'JWT (link_with) contains an invalid aud claim.',
+          errorCode: 'invalid_body',
+        });
+      }
+      const secondary =
+        typeof sent?.provider === 'string' && typeof sent.user_id === 'string'
+          ? `${sent.provider}|${sent.user_id}`
+          : undefined;
       if (!fake.users.has(primary) || secondary === undefined) return json(res, 400, {});
       const id = secondary.split('|')[1] ?? '';
       // Auth0 refuses to link a user to what it already is or holds (the message is the

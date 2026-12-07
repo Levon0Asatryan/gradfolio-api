@@ -269,7 +269,12 @@ export class GithubConnectionService {
     }
     const result: LinkResult = alreadyLinked
       ? { outcome: 'linked' }
-      : await gh.management.linkIdentity(user.auth0Id, idToken, deadline);
+      : await gh.management.linkIdentity(
+          user.auth0Id,
+          // Ownership was proven by the verified id token above (`claims`).
+          { provider: 'github', userId: claims.githubUserId },
+          deadline,
+        );
     if (alreadyLinked) this.logger.info({ userId: user.id }, 'github identity already linked');
     switch (result.outcome) {
       case 'linked':

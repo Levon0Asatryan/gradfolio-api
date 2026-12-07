@@ -86,8 +86,19 @@ export interface Auth0Management {
   deleteUser(sub: string, signal?: AbortSignal): Promise<DeleteUserResult>;
   /** The user's identities; null when Auth0 has no such user. */
   identities(sub: string, signal?: AbortSignal): Promise<ManagementIdentity[] | null>;
-  /** Links the secondary account the id token names to `primarySub`. */
-  linkIdentity(primarySub: string, idToken: string, signal?: AbortSignal): Promise<LinkResult>;
+  /**
+   * Links the secondary account `provider|userId` to `primarySub` (`POST /users/{id}/identities`
+   * with `{ provider, user_id }`, scope `update:users`). The caller must have verified that the
+   * signed-in person owns that account (the GitHub id token, `IdTokenVerifier`): Auth0 checks
+   * nothing about ownership here. Not `link_with`: Auth0 requires that token's `aud` to be the
+   * calling M2M application, and the id token is issued to the frontend application, so
+   * `link_with` is refused with "JWT (link_with) contains an invalid aud claim" (QA 2026-12-07).
+   */
+  linkIdentity(
+    primarySub: string,
+    secondary: { provider: 'github'; userId: string },
+    signal?: AbortSignal,
+  ): Promise<LinkResult>;
   /**
    * Unlinks a secondary identity from `primarySub` (`DELETE /users/{id}/identities/{provider}/{user_id}`,
    * scope `update:users`). Auth0 re-creates the former secondary as a standalone user. A user or
@@ -160,13 +171,18 @@ export class Auth0ManagementClient implements Auth0Management {
 
   async linkIdentity(
     primarySub: string,
-    idToken: string,
+    secondary: { provider: 'github'; userId: string },
     signal?: AbortSignal,
   ): Promise<LinkResult> {
     const url = this.apiUrl(`users/${encodeURIComponent(primarySub)}/identities`);
     let res: UpstreamResponse;
     try {
-      res = await this.call(url, 'POST', { link_with: idToken }, signal);
+      res = await this.call(
+        url,
+        'POST',
+        { provider: secondary.provider, user_id: secondary.userId },
+        signal,
+      );
     } catch (err) {
       // Before the request was sent (the token, the queue) nothing was linked;
       // once sent, a timeout or a dropped connection says nothing either way.
