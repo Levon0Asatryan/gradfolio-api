@@ -16,6 +16,9 @@ Last updated: 2026-12-06 (fix round: see the follow-ups dated "2026-12-06 fix ro
 follow-ups from the QA round are current. The "Now" section and the older decisions have not
 been brought up to date since 2026-10-04.
 
+**Torn down 2026-12-07.** The project is finished; every deployment (GCP project, Vercel, Auth0
+tenant, SendGrid) was deleted and only the repos remain. To bring it back: [ops/rebuild.md](ops/rebuild.md).
+
 **There is no production environment.** The deployed stack (Cloud Run `gradfolio-api`, Cloud
 SQL `gradfolio-db`, Vercel `gradfolio-navy.vercel.app`, the one Auth0 tenant) is **QA**. Where
 older rows, plans and reports say "production", read "QA" (Levon, 2026-12-06).

@@ -13,6 +13,9 @@ to other students.
 
 ## Status
 
+**Finished; deployments taken down on 2026-12-07.** The code and docs are complete. To
+redeploy, follow [docs/ops/rebuild.md](docs/ops/rebuild.md).
+
 **Walking skeleton.** NestJS 12 on Node 24: config validation, structured logging,
 MySQL 8.4 pool, health endpoints, a uniform error shape, a generated OpenAPI
 document, a container stack, and CI. No product endpoints yet. The remaining
