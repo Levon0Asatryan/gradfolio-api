@@ -201,7 +201,9 @@ describe('link', () => {
     const link = auth0.callsTo('/api/v2/users/').find((c) => c.method === 'POST')!;
     expect(link.path).toBe(`/api/v2/users/${encodeURIComponent(s.sub)}/identities`);
     expect(link.authorization).toBe(`Bearer ${auth0.m2mToken}`);
-    expect(link.body).toEqual({ link_with: token });
+    // By the verified identity, not link_with: Auth0 refuses a link_with token issued to the
+    // frontend when the M2M application calls (QA 2026-12-07); the fake refuses it the same way.
+    expect(link.body).toEqual({ provider: 'github', user_id: '77' });
 
     expect(await githubRow(s.id)).toMatchObject({
       status: 'connected',
