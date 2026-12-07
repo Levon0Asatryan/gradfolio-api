@@ -1,5 +1,8 @@
 # Deployment runbook: Cloud Run + Cloud SQL
 
+> **Torn down on 2026-12-07.** None of the resources below exist any more. To recreate them from
+> zero, follow [rebuild.md](rebuild.md); this page stays as the reference for operating them.
+
 Design and reasons: [deploy-plan.md](../modules/deploy/plan.md). Evidence: [deploy-verification.md](../modules/deploy/verification.md).
 Every command needs the sandboxed gcloud: `eval "$(direnv export bash)"` and check
 `gcloud info --format='value(config.paths.global_config_dir)'` prints
